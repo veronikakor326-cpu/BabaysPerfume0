@@ -455,7 +455,42 @@ header.appbar {
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  position: relative;
+  scroll-behavior: smooth;
 }
+/* Подсказка помогает заметить, что в карточке есть продолжение ниже. */
+#productScrollGuide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(176,139,69,.28);
+  border-radius: 10px;
+  background: #f8f4ec;
+  color: #8d6b2e;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+#productScrollHint {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+  margin: 8px -16px -18px;
+  padding: 7px 12px 10px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), var(--card) 45%);
+  color: #8d6b2e;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+#productScrollHint.is-hidden { display: none; }
 #modalCard .product-modal-footer {
   flex: 0 0 auto;
   position: relative;
@@ -574,6 +609,7 @@ header.appbar {
     </div>
     <div class="modal-photo" id="modalPhoto"></div>
     <div class="modal-body" id="productModalBody">
+      <div id="productScrollGuide">↓ Листайте вниз — выберите объём и добавьте аромат в набор</div>
       <h2 class="name" id="modalName" style="margin:0 0 6px 60px;font-family:'Playfair Display'"></h2>
       <div class="meta" id="modalGender" style="margin-bottom:10px;color:#777; margin-left:60px;"></div>
       <div class="notes" id="modalNotes" style="font-size:14px;color:#555;line-height:1.4; margin-left:60px;"></div>
@@ -588,6 +624,7 @@ header.appbar {
         <div style="font-size:13px;color:#888;margin-bottom:6px;">Цена зависит от линейки и концентрации парфюмерных масел:</div>
         <div id="qualityOptions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
       </div>
+      <div id="productScrollHint" aria-hidden="true">⌄ Ниже — выбор объёма</div>
     </div>
     <div class="modal-footer product-modal-footer">
       <button id="addFavBtn" style="width:100%; padding:14px; border:0; cursor:pointer; border-radius:10px; font-weight:600; background:var(--dark); color:#fff;">Добавить в набор</button>
@@ -2537,6 +2574,19 @@ const modalNotes = document.getElementById("modalNotes");
 const mlOptions = document.getElementById("mlOptions");
 const closeModal = document.getElementById("closeModal");
 const addFavBtn = document.getElementById("addFavBtn");
+const productModalBody = document.getElementById("productModalBody");
+const productScrollHint = document.getElementById("productScrollHint");
+if (productModalBody && productScrollHint) {
+  const updateProductScrollHint = () => {
+    const hasMore = productModalBody.scrollHeight > productModalBody.clientHeight + 12;
+    const atBottom = productModalBody.scrollTop + productModalBody.clientHeight >= productModalBody.scrollHeight - 16;
+    productScrollHint.classList.toggle("is-hidden", !hasMore || atBottom);
+  };
+  productModalBody.addEventListener("scroll", updateProductScrollHint, { passive: true });
+  window.addEventListener("resize", updateProductScrollHint);
+  if (window.ResizeObserver) new ResizeObserver(updateProductScrollHint).observe(productModalBody);
+  setTimeout(updateProductScrollHint, 0);
+}
 const qualityBlock = document.getElementById("qualityBlock");
 const qualityOptions = document.getElementById("qualityOptions");
 const priceBlock = document.getElementById("priceBlock");
