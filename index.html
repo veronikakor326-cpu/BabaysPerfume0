@@ -101,15 +101,31 @@ header.appbar {
   max-width: 760px;
 
   height: auto;
-  max-height: 90dvh;
+  max-height: min(90dvh, 850px);
 
   display: flex;
   flex-direction: column;
 
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   position: relative;
+  isolation: isolate;
+}
+
+/* Модальные окна остаются в пределах экрана, прокручивается их содержимое. */
+.modal-back { position: fixed; inset: 0; overflow: hidden; }
+.modal > div[style*="border-bottom"] { position: sticky; top: 0; z-index: 5; background: var(--card); }
+.send-order-buttons {
+  position: sticky; bottom: 0; z-index: 6;
+  background: var(--card); padding: 10px 0 4px;
+  box-shadow: 0 -8px 18px rgba(0,0,0,.06);
+}
+#closeBooking {
+  position: sticky; bottom: 0; z-index: 7;
+  flex-shrink: 0; background: var(--bg) !important;
+  box-shadow: 0 -8px 18px rgba(0,0,0,.04);
 }
 
 .modal-scroll {
@@ -627,6 +643,10 @@ header.appbar {
     <button class="deliveryBtn" data-type="Яндекс ПВЗ">
       📦 Яндекс ПВЗ
     </button>
+
+    <button class="deliveryBtn" data-type="Самовывоз">
+      🏠 Самовывоз
+    </button>
   </div>
 
   <label for="deliveryAddress">
@@ -667,7 +687,7 @@ header.appbar {
 <!-- Модальное окно поддержки -->
 <div class="modal-back" id="supportBack">
   <div class="modal" id="supportModal" style="max-width:380px;padding:20px;text-align:center;">
-    <h3 style="margin-top:0;font-family:'Playfair Display';font-size:22px;">Подбор аромата и помощь</h3>
+    <h3 style="margin-top:0;font-family:'Playfair Display';font-size:22px;">Подбор аромата</h3>
     <p style="color:#666;font-size:15px;line-height:1.5;">
       Не знаете, какой аромат выбрать? Мы подберём аромат под ваши предпочтения. Также поможем с заказом и ответим на вопросы.
     </p>
@@ -810,7 +830,7 @@ header.appbar {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
       <path stroke-linecap="round" stroke-linejoin="round" d="M21 15a4 4 0 01-4 4H7l-4 3V7a4 4 0 014-4h10a4 4 0 014 4z"/>
     </svg>
-    Подбор аромата и помощь
+    Подбор аромата
   </div>
 </div>
 
@@ -3169,6 +3189,9 @@ function getDeliveryInfo() {
   let description = "Стоимость рассчитает менеджер";
   let feeKnown = false;
 
+  if (chosenDelivery === "Самовывоз") {
+    return { fee: 0, feeKnown: true, description: "Самовывоз — без оплаты доставки", address: "Дом Пушкина, улица Колотушкина" };
+  }
   if (!chosenDelivery) description = "Сначала выберите способ доставки";
   else if (!address) description = "Укажите город и адрес доставки";
   else if (chosenDelivery === "Курьер" && isMoscow) {
@@ -3202,7 +3225,7 @@ function getOrderTotals() {
   const delivery = getDeliveryInfo();
   const goodsTotal = totalSum - promoDiscount;
   const payable = goodsTotal + (delivery.feeKnown ? delivery.fee : 0);
-  return { favs, totalSum, actionDiscount, promo, promoDiscount, promoText: promoList[promo]?.text || "", delivery, goodsTotal, payable };
+  return { favs, totalSum, actionDiscount, promo, promoDiscount, promoPercent: promoList[promo]?.percent || 0, promoText: promoList[promo]?.text || "", delivery, goodsTotal, payable };
 }
 
 function calculateTotal() {
@@ -3217,8 +3240,12 @@ function calculateTotal() {
   if (t.promoDiscount > 0) discounts.push(`${t.promoText}: −${t.promoDiscount} ₽`);
   discountLine.style.display = discounts.length ? "block" : "none";
   discountLine.innerHTML = discounts.join("<br>");
-  document.getElementById("deliveryInfo").textContent = "Стоимость доставки: " + t.delivery.description;
-  finalPriceEl.textContent = t.delivery.feeKnown ? `${t.payable} ₽` : `${t.goodsTotal} ₽ + доставка по расчёту менеджера`;
+  document.getElementById("deliveryInfo").textContent = t.delivery.description === "Самовывоз — без оплаты доставки"
+    ? t.delivery.description
+    : "Стоимость доставки: " + t.delivery.description;
+  finalPriceEl.textContent = `${t.goodsTotal} ₽`;
+  const totalLabel = finalPriceEl.parentElement;
+  if (totalLabel) totalLabel.firstChild.textContent = "Предварительная стоимость без учета доставки: ";
 }
 
 function buildOrderMessage() {
@@ -3238,9 +3265,18 @@ function buildOrderMessage() {
     if (f.aromas?.length) line += "\n" + f.aromas.map((a,j) => `   - ${j+1}. ${a}`).join("\n");
     return line;
   }).join("\n");
-  const deliveryLine = t.delivery.feeKnown ? `Доставка: ${t.delivery.fee} ₽` : `Доставка: ${t.delivery.description}`;
-  const totalLine = t.delivery.feeKnown ? `ИТОГО: ${t.payable} ₽` : `Товары после скидки: ${t.goodsTotal} ₽\nИТОГО с доставкой: уточнит менеджер`;
-  const message = `БРОНЬ ЗАКАЗА №${orderId}\nBabays Perfume • ${date} • ${time}\n\nСостав заказа:\n${orderList}\n\nСумма товаров: ${t.totalSum} ₽\nСкидка: ${t.promoDiscount} ₽\n${deliveryLine}\n${totalLine}\n\nИмя: ${bookName.value.trim()}\nСпособ доставки: ${chosenDelivery}\nАдрес: ${t.delivery.address}`;
+  const promoLine = t.promoDiscount > 0
+    ? `🎟 Промокод ${t.promo.toUpperCase()} (${t.promoPercent}%): −${t.promoDiscount} ₽\n`
+    : "";
+  const giftLine = giftBlock && giftBlock.style.display !== "none" ? "🎁 Комплимент\n\n" : "";
+  let deliveryLine;
+  if (chosenDelivery === "Самовывоз") deliveryLine = "🚚 Доставка: Самовывоз";
+  else if (chosenDelivery === "Курьер" && /москва/i.test(t.delivery.address)) deliveryLine = "🚚 Доставка: Курьер по Москве — 500 ₽";
+  else if (chosenDelivery === "Яндекс ПВЗ" && t.delivery.feeKnown) deliveryLine = "🚚 Доставка: Яндекс ПВЗ — 200 ₽";
+  else deliveryLine = `🚚 Доставка: ${chosenDelivery}`;
+  const totalLine = `💳 Предварительная стоимость без учета доставки: ${t.goodsTotal} ₽`;
+  const addressLine = chosenDelivery === "Самовывоз" ? `📍 Адрес самовывоза: ${t.delivery.address}` : `📍 Адрес: ${t.delivery.address}`;
+  const message = `БРОНЬ ЗАКАЗА №${orderId}\n  Babays Perfume  ${date} • ${time}\n\n🛍 Состав заказа:\n${orderList}\n\n${giftLine}━━━━━━━━━━━━━━\n💰 Сумма: ${t.totalSum} ₽\n${promoLine}${t.actionDiscount > 0 ? `🏷 Скидка по акции: −${t.actionDiscount} ₽\n` : ""}━━━━━━━━━━━━━━\n${totalLine}\n━━━━━━━━━━━━━━\n\n👤 Имя: ${bookName.value.trim()}\n${deliveryLine}\n${addressLine}`;
   const order = {
     orderId, date, time,
     items: t.favs.map(item => ({ name:item.name, img:item.img, ml:item.ml, price:item.price, aromas:item.aromas || [] })),
@@ -3278,17 +3314,49 @@ document.getElementById("sendTelegram").onclick = () => {
   finishOrder();
 };
 
+async function copyTextForManager(message) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(message);
+      return true;
+    }
+  } catch (e) {}
+  // Резервный способ работает и в некоторых браузерах/при открытии HTML-файла локально.
+  const field = document.createElement("textarea");
+  field.value = message;
+  field.setAttribute("readonly", "");
+  field.style.position = "fixed";
+  field.style.left = "-9999px";
+  document.body.appendChild(field);
+  field.focus();
+  field.select();
+  let copied = false;
+  try { copied = document.execCommand("copy"); } catch (e) {}
+  field.remove();
+  return copied;
+}
+
 document.getElementById("sendMax").onclick = async () => {
   const message = buildOrderMessage();
   if (!message) return;
-  try {
-    await navigator.clipboard.writeText(message);
-    if (MAX_MANAGER_URL) window.open(MAX_MANAGER_URL, "_blank", "noopener");
-    else alert("Текст заказа скопирован. Вставьте его в открывшийся чат MAX, если приложение не подставило сообщение автоматически.");
-    finishOrder();
-  } catch (e) {
-    alert("Не удалось автоматически скопировать текст. Разрешите копирование в браузере или отправьте заказ через Telegram.");
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Заказ Babays Perfume", text: message });
+      finishOrder();
+      return;
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+    }
   }
+  const copied = await copyTextForManager(message);
+  const maxWindow = window.open(MAX_MANAGER_URL, "_blank");
+  if (copied) {
+    finishOrder();
+    alert("Текст заказа скопирован. В MAX вставьте его в чат с менеджером и нажмите «Отправить».");
+  } else {
+    alert("Не удалось автоматически передать текст. Попробуйте отправить заказ через Telegram.");
+  }
+  if (!maxWindow) alert("Браузер заблокировал открытие MAX. Разрешите всплывающие окна для сайта.");
 };
 
 function goToPage(pageId, filterValue = 'all') {
@@ -3356,9 +3424,15 @@ openTelegram.onclick = () => {
 };
 document.getElementById("openMaxSupport").onclick = async () => {
   const message = "Здравствуйте! Помогите, пожалуйста, подобрать аромат. Хочу получить консультацию.";
-  try { await navigator.clipboard.writeText(message); } catch (e) {}
-  if (MAX_MANAGER_URL) window.open(MAX_MANAGER_URL, "_blank", "noopener");
-  else alert("Сообщение для менеджера скопировано. Вставьте его в открывшийся чат MAX.");
+  if (navigator.share) {
+    try { await navigator.share({ title: "Подбор аромата Babays Perfume", text: message }); return; }
+    catch (error) { if (error && error.name === "AbortError") return; }
+  }
+  const copied = await copyTextForManager(message);
+  const maxWindow = window.open(MAX_MANAGER_URL, "_blank");
+  if (copied) alert("Сообщение скопировано. В MAX вставьте его в чат с менеджером и отправьте.");
+  else alert("Не удалось скопировать автоматически. Напишите менеджеру в чате MAX вручную.");
+  if (!maxWindow) alert("Браузер заблокировал открытие MAX. Разрешите всплывающие окна для сайта.");
 };
 
 searchInput.oninput = e => {searchQuery = e.target.value; renderCatalog();}
@@ -3384,6 +3458,9 @@ openBooking.onclick = () => {
   chosenDelivery = null;
   document.querySelectorAll(".deliveryBtn").forEach(btn => btn.classList.remove("selected"));
   document.getElementById("deliveryAddress").value = "";
+  document.getElementById("deliveryAddress").readOnly = false;
+  const addressLabel = document.querySelector('label[for="deliveryAddress"]');
+  if (addressLabel) addressLabel.textContent = "Адрес доставки:";
   calculateTotal();
   initDeliveryButtons();
 };
@@ -3400,7 +3477,17 @@ function initDeliveryButtons() {
 
       btn.classList.add('selected');
       chosenDelivery = btn.dataset.type;
-
+      const addressInput = document.getElementById("deliveryAddress");
+      const addressLabel = document.querySelector('label[for="deliveryAddress"]');
+      if (chosenDelivery === "Самовывоз") {
+        addressInput.value = "Дом Пушкина, улица Колотушкина";
+        addressInput.readOnly = true;
+        if (addressLabel) addressLabel.textContent = "Адрес самовывоза:";
+      } else {
+        addressInput.readOnly = false;
+        if (addressLabel) addressLabel.textContent = "Адрес доставки:";
+        if (addressInput.value === "Дом Пушкина, улица Колотушкина") addressInput.value = "";
+      }
       calculateTotal();
     };
   });
