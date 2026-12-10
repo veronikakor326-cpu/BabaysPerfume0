@@ -93,13 +93,45 @@ header.appbar {
   justify-content: center; align-items: flex-end; padding: 10px; z-index: 40;
 }
 .modal {
-  background: var(--card); border-radius: 18px 18px 0 0;
-  overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.3);
-  width: 100%; max-width: 760px;
-  max-height: 92vh;
-  display: flex; flex-direction: column;
+  background: var(--card);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+
+  width: 100%;
+  max-width: 760px;
+
+  height: auto;
+  max-height: 90dvh;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+.modal-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-footer {
+  flex-shrink: 0;
+  padding: 12px 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  background: var(--card);
+  border-top: 1px solid #eee;
+  position: relative;
+  z-index: 20;
+}
+
+.modal-footer button {
+  width: 100%;
+  min-height: 46px;
 }
 
 .modal-photo {
@@ -192,7 +224,15 @@ header.appbar {
   border-radius: 10px !important; font-weight: 600;
 }
 
-.fav-item { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 10px; background: var(--bg); margin-bottom: 8px; }
+.fav-item { 
+  display: flex; 
+  gap: 12px; 
+  align-items: center; 
+  padding: 12px; 
+  border-radius: 12px; 
+  background: var(--bg); 
+  margin-bottom: 10px; 
+}
 .fav-item img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
 
 #catalogPage { overflow-y: auto; padding-bottom: 80px; }
@@ -207,12 +247,16 @@ header.appbar {
 #scrollToTopBtn.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
 
 @media screen and (max-width: 600px) {
-  .modal {
-    max-width: 100%; width: 100%;
-    border-bottom-left-radius: 0; border-bottom-right-radius: 0;
-    max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  }
+.modal {
+  max-width: 100%;
+  width: 100%;
+  max-height: 90dvh;
+  overflow: hidden;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
   .modal-body { padding: 16px; }
+  .modal { max-height: 90dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .modal-photo { width: 100%; min-height: 220px; background-size: contain; }
   .deliveryBtn, button { font-size: 15px; padding: 12px; }
   .fav-item img { width: 56px; height: 56px; }
@@ -248,7 +292,7 @@ header.appbar {
     max-height: 92vh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 100px;
+    padding-bottom: 24px;
   }
 
   .grid { padding: 0 12px; }
@@ -301,13 +345,82 @@ header.appbar {
 .order-item { background: var(--bg); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
 .order-item .buttons { display: flex; gap: 8px; margin-top: 8px; }
 .clear-history { width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--muted); border-radius: 10px; cursor: pointer; color: var(--dark); margin-top: 16px; }
+/* Кнопки отправки заказа */
+.send-order-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.send-order-buttons button {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 10px;
+  padding: 14px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#sendTelegram {
+  background: #229ED9;
+}
+
+#sendMax {
+  background: #5965F5;
+}
+
+.max-icon {
+  font-size: 19px;
+  font-weight: 800;}
+.delivery-section {
+  margin-top: 20px;
+}
+
+.delivery-title {
+  margin-bottom: 8px;
+  color: var(--dark);
+}
+
+.delivery-options {
+  display: flex;
+  gap: 10px;
+}
+
+.delivery-section label {
+  display: block;
+  margin-top: 16px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--dark);
+}
+
+#deliveryAddress {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+#deliveryInfo {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--accent);
+}
 </style>
 </head>
 <body>
 
 <header class="appbar">
   <div class="brand">
-    <div class="logo">B</div>
+    <div class="logo">🦂</div>
     <div>
       <div class="title">Babays Perfume </div>
       <div class="subtitle" id="pageSubtitle">Главная</div>
@@ -329,6 +442,14 @@ header.appbar {
     <div class="horizontal-scroll-container" style="margin-bottom:20px;">
       <div class="horizontal-scroll-content" id="naboryProducts"></div>
     </div>
+<!-- Новый раздел АКЦИИ -->
+<div class="home-section-header">
+  <h3 class="home-section-title">Специальные предложения</h3>
+  <a href="#" class="view-all-btn" data-filter="action">Посмотреть все</a>
+</div>
+<div class="horizontal-scroll-container" style="margin-bottom:30px;">
+  <div class="horizontal-scroll-content" id="actionProducts"></div>
+</div>
 
     <div class="home-section-header">
       <h3 class="home-section-title">✨ Хиты продаж</h3>
@@ -372,6 +493,7 @@ header.appbar {
     <select id="filterSelect" class="filter-select">
       <option value="all">Все ароматы</option>
       <option value="hit">Хиты продаж</option>
+<option value="action">Специальные предложения</option>
       <option value="new">Новинки</option>
       <option value="nabory">Наборы</option>
       <option value="Женский"> Женские</option>
@@ -438,16 +560,16 @@ header.appbar {
   </div>
 </div>
 
-<!-- Модальное окно "Мой набор" (корзина) -->
+<!-- Модальное окно "Корзина" -->
 <div class="modal-back" id="favBack">
   <div class="modal" id="favModal" style="max-width:500px;padding-bottom:10px">
     <div style="padding:14px 16px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-      <div style="font-weight:700;font-size:18px;font-family:'Playfair Display'">Мой набор</div>
-      <button id="closeFav" style="background:var(--bg);border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;color:var(--dark)">✕</button>
+      <div style="font-weight:700;font-size:18px;font-family:'Playfair Display'"> Корзина </div>
+      <button id="closeFav" style="background:var(--bg);border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;color:var(--dark);font-size:22px;">✕</button>
     </div>
 
     <div id="giftBlock" style="display:none;padding:12px;border-bottom:1px solid #f3f3f3;background:#e9fce9;">
-      <div style="font-size:16px;margin-bottom:4px;color:#189618;font-weight:600">🎁 Подарок</div>
+      <div style="font-size:16px;margin-bottom:4px;color:#189618;font-weight:600">🎁 Комплимент </div>
       <div style="color:#666;font-size:14px"></div>
     </div>
 
@@ -462,7 +584,10 @@ header.appbar {
     </div>
 
     <div style="padding:16px">
-      <button id="openBooking" style="width:100%;padding:14px;border:0;cursor:pointer">Продолжить</button>
+      <button id="openBooking" style="width:100%;padding:14px;border:0;cursor:pointer;margin-bottom:12px;">Перейти к оформлению</button>
+      <button id="clearCartBtn" style="width:100%;padding:12px;background:#fee;border:1px solid #f66;border-radius:10px;color:#c44;font-weight:600;cursor:pointer;">
+        🗑 Очистить корзину
+      </button>
     </div>
   </div>
 </div>
@@ -488,13 +613,52 @@ header.appbar {
       </div>
     </div>
 
-    <div style="margin-top:20px;color:#555;font-size:14px;">Способ доставки:</div>
-    <div style="display:flex;gap:10px;margin-top:8px">
-      <button class="deliveryBtn" data-type="Курьер по Москве">🚚 Курьер</button>
-      <button class="deliveryBtn" data-type="Яндекс ПВЗ">📦 Яндекс ПВЗ</button>
-    </div>
+    <div class="delivery-section">
 
-    <button id="sendOrder" style="width:100%;margin-top:28px;padding:14px;border:0;cursor:pointer">Отправить менеджеру</button>
+  <div class="delivery-title">
+    Способ доставки:
+  </div>
+
+  <div class="delivery-options">
+    <button class="deliveryBtn" data-type="Курьер">
+      🚚 Курьер
+    </button>
+
+    <button class="deliveryBtn" data-type="Яндекс ПВЗ">
+      📦 Яндекс ПВЗ
+    </button>
+  </div>
+
+  <label for="deliveryAddress">
+    Адрес доставки:
+  </label>
+
+  <input
+    id="deliveryAddress"
+    type="text"
+    placeholder="Город, улица, дом или адрес ПВЗ"
+  />
+
+  <div id="deliveryInfo">
+    Выберите доставку и укажите адрес.
+  </div>
+
+</div>
+
+<div class="send-order-buttons">
+  <button id="sendTelegram">
+    <svg viewBox="0 0 24 24" width="22" height="22"
+         fill="currentColor" aria-hidden="true">
+      <path d="M21.8 3.2 18.6 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.5l-5-1.6c-1.1-.3-1.1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.2 1.2z"/>
+    </svg>
+    Отправить в Telegram
+  </button>
+
+  <button id="sendMax">
+    <span class="max-icon">M</span>
+    Отправить в MAX
+  </button>
+</div>
 
     <button id="closeBooking" style="margin-top:12px;width:100%;padding:12px;background:var(--bg);border:0;border-radius:10px;cursor:pointer;color:var(--dark)">Отмена</button>
   </div>
@@ -503,14 +667,12 @@ header.appbar {
 <!-- Модальное окно поддержки -->
 <div class="modal-back" id="supportBack">
   <div class="modal" id="supportModal" style="max-width:380px;padding:20px;text-align:center;">
-    <h3 style="margin-top:0;font-family:'Playfair Display';font-size:22px;">Служба поддержки</h3>
+    <h3 style="margin-top:0;font-family:'Playfair Display';font-size:22px;">Подбор аромата и помощь</h3>
     <p style="color:#666;font-size:15px;line-height:1.5;">
-      Наш менеджер готов помочь с выбором или оформлением заказа.
+      Не знаете, какой аромат выбрать? Мы подберём аромат под ваши предпочтения. Также поможем с заказом и ответим на вопросы.
     </p>
-    <p style="color:var(--accent);font-size:14px;margin-bottom:20px;font-weight:600;">
-      Нажав кнопку, вы перейдёте в наш Telegram-чат.
-    </p>
-    <button id="openTelegram" style="width:100%;padding:14px;border:0;cursor:pointer;background:#0088cc !important;">Написать в поддержку</button>
+    <button id="openTelegram" style="width:100%;padding:14px;border:0;cursor:pointer;background:#0088cc !important;">Написать в Telegram</button>
+    <button id="openMaxSupport" style="width:100%;padding:14px;border:0;cursor:pointer;background:#5965F5;color:#fff;border-radius:10px;margin-top:10px;">Написать в MAX</button>
     <button id="closeSupport" style="width:100%;padding:12px;background:var(--bg);border:0;border-radius:10px;cursor:pointer;font-size:15px;margin-top:10px;color:var(--dark)">Отмена</button>
   </div>
 </div>
@@ -534,22 +696,22 @@ header.appbar {
       <div class="format-card" data-format="standard">
         <div class="name">Стандарт</div>
         <div>Классическая подборка · 3 аромата </div>
-        <div style="font-weight:600">1490 ₽</div>
+        <div style="font-weight:600">1640 ₽</div>
       </div>
       <div class="format-card" data-format="mix">
         <div class="name">Микс</div>
-        <div>Для знакомства с премиум · 2 стандарт + 1 ниша</div>
-        <div style="font-weight:600">1790 ₽</div>
+        <div>Для знакомства с премиум · 2 стандарт + 1 premium </div>
+        <div style="font-weight:600">1970 ₽</div>
       </div>
       <div class="format-card" data-format="hit">
         <div class="name">Хит продаж</div>
-        <div>Самый популярный выбор · 1 стандарт + 2 нишевых</div>
-        <div style="font-weight:600">1990 ₽</div>
+        <div>Самый популярный выбор · 1 стандарт + 2 premium </div>
+        <div style="font-weight:600">2190 ₽</div>
       </div>
       <div class="format-card" data-format="premium">
         <div class="name">Премиум</div>
         <div>Только нишевые ароматы · 3 × premium</div>
-        <div style="font-weight:600">2190 ₽</div>
+        <div style="font-weight:600">2410 ₽</div>
       </div>
       <button id="toStep2" style="width:100%;padding:14px;background:var(--accent);color:#fff;border:none;border-radius:10px;margin-top:20px;cursor:pointer" disabled>Далее</button>
     </div>
@@ -597,18 +759,19 @@ header.appbar {
 </div>
 
 <!-- Детали заказа -->
+<!-- Детали заказа -->
+<!-- Детали заказа -->
 <div class="modal-back" id="orderDetailsBack">
   <div class="modal" id="orderDetailsModal">
-    <div style="padding:14px 16px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-      <div style="font-weight:700;font-size:18px;font-family:'Playfair Display'">Детали заказа №<span id="orderDetailsId"></span></div>
-      <button id="closeOrderDetails" style="background:var(--bg);border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;color:var(--dark)">✕</button>
+    <div style="padding:16px 20px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+      <div style="font-weight:700; font-size:19px; font-family:'Playfair Display';">Детали заказа №<span id="orderDetailsId"></span></div>
+      <button id="closeOrderDetails" style="background:transparent; border:none; font-size:28px; color:#666; cursor:pointer; padding:4px 12px;">✕</button>
     </div>
-    <div id="orderDetailsContent" style="padding:12px;max-height:50vh;overflow-y:auto;"></div>
-    <div style="padding:16px">
-      <button id="addAllToFav" style="width:100%;padding:14px;background:var(--accent);color:#fff;border:none;border-radius:10px;cursor:pointer">Добавить все в корзину</button>
-    </div>
+    <div id="orderDetailsContent" style="padding:16px; max-height:60vh; overflow-y:auto;"></div>
   </div>
 </div>
+
+    
 
 <div class="bottom-nav">
   <div class="nav-item active" data-page="home">
@@ -632,7 +795,7 @@ header.appbar {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
       <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-4.5-9-8.5C1.5 8 4.5 5 8 6.5 10 7.5 12 10 12 10s2-2.5 4-3.5C19.5 5 22.5 8 21 12.5c-2 4-9 8.5-9 8.5z"/>
     </svg>
-    Мой набор
+    Корзина
     <div class="heart-badge" id="favCount">0</div>
   </div>
 
@@ -647,7 +810,7 @@ header.appbar {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
       <path stroke-linecap="round" stroke-linejoin="round" d="M21 15a4 4 0 01-4 4H7l-4 3V7a4 4 0 014-4h10a4 4 0 014 4z"/>
     </svg>
-    Поддержка
+    Подбор аромата и помощь
   </div>
 </div>
 
@@ -670,8 +833,8 @@ const catalog = [
       "middle": "герань, фиалка, жасмин",
       "base": "ваниль, кардамон, сандал, перец, гваяк, пачули"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Essential Parfums - Bois Impérial",
@@ -683,8 +846,8 @@ priceCategory: 550,
       "base": "амбра, пачули"
     },
 "hit":"true",
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Dior - Sauvage Elixir",
@@ -695,8 +858,8 @@ priceCategory: 550,
       "middle": "лаванда",
       "base": "лакричник, сандал, амбра, пачули, ветивер"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Paris World Luxury - 24K",
@@ -707,8 +870,8 @@ priceCategory: 550,
       "middle": "миндаль, специи",
       "base": "кедр, мускус, сладкая вата, сухофрукты"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Creed - Carmina",
@@ -719,8 +882,8 @@ priceCategory: 550,
       "middle": "роза, пион",
       "base": "мускус, кашмеран, янтарь, древесные ноты"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
 
   },
   {
@@ -734,8 +897,8 @@ priceCategory: 800,
     },
 
 "hit":true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Genyum - Painter",
@@ -746,8 +909,8 @@ priceCategory: 800,
       "middle": "красные водоросли",
       "base": "ветивер, мускус, белая амбра"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Tom Ford - Myrrhe Mystère",
@@ -758,8 +921,8 @@ priceCategory: 550,
       "middle": "мускус",
       "base": "ультраваниль, ноты дыма"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "By Kilian - Intoxicated",
@@ -770,8 +933,8 @@ priceCategory: 800,
       "middle": "мускатный орех, корица, табак, имбирь, герань",
       "base": "карамель, мокко, ваниль, кумарин, пихтовый бальзам, маршмеллоу, сахар, пачули"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Afnan - Tribute Blue",
@@ -782,8 +945,8 @@ priceCategory: 550,
       "middle": "амбра, кашемировое дерево",
       "base": "мускус, светлое дерево, ветивер, ладан"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Anna Sui - Fantasia",
@@ -794,8 +957,8 @@ priceCategory: 550,
       "middle": "пралине, малина, ваниль, цветочные ноты",
       "base": "кипарис, гималайский кедр"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Black Grape - Black Grape",
@@ -806,8 +969,8 @@ priceCategory: 550,
       "middle": "чёрный виноград, виноградные листья",
       "base": "джем из красных фруктов, белый мускус, ваниль из мадагаскара"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Chanel - Chance Eau de Parfum",
@@ -818,8 +981,8 @@ priceCategory: 550,
       "middle": "жасмин, ирис",
       "base": "пачули, мускус, ваниль"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Orto Parisi - Megamare",
@@ -830,14 +993,8 @@ priceCategory: 550,
       "middle": "морские водоросли, калон, гедион",
       "base": "мускус, ambroxan, кедр"
     },
-    "prices": {
-      "7": [550, 1000, 1300],
-      "15": [1100, 1900, 2500],
-      "30": [1980, 3700, 4500],
-      "50": [2750, 6100, 8000],
-      "100": [4950, 10500, 15000],
-},
-priceCategory: 550,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
 },
 {
     "name": "Attar Collection - Hayati",
@@ -848,8 +1005,8 @@ priceCategory: 550,
       "middle": "взбитые сливки, мёд, чёрная смородина, слива, цветочные ноты",
       "base": "мороженое, ваниль, белый мускус"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Jean Paul Gaultier - Le Male Elixir",
@@ -860,8 +1017,8 @@ priceCategory: 550,
       "middle": "ваниль, бензоин",
       "base": "мёд, бобы тонка, табак"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+     "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Maison Crivelli - Oud Maracujá",
@@ -873,8 +1030,8 @@ priceCategory: 800,
       "base": "кожа, akigalawood, амбра, ваниль, лабданум"
     },
 "hit":true,
-    "prices": { "7": 1300, "15": 2500, "30": 4500, "50": 8000, "100": 15000 },
-priceCategory: 800,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Maison Francis Kurkdjian - Baccarat Rouge 540",
@@ -885,8 +1042,8 @@ priceCategory: 800,
       "middle": "египетский жасмин, вирджинский кедр",
       "base": "серая амбра, древесные ноты, мускус, ambroxan, кашмеран"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Vilhelm Parfumerie - Mango Skin",
@@ -897,8 +1054,8 @@ priceCategory: 550,
       "middle": "корень ириса, жасмин, лотос",
       "base": "ваниль, розовая глазурь, пачули"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+ "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Versace - Bright Crystal",
@@ -909,8 +1066,8 @@ priceCategory: 550,
       "middle": "пион, лотос, магнолия",
       "base": "мускус, махагони, амбра"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Christian Dior - Addict",
@@ -921,8 +1078,8 @@ priceCategory: 550,
       "middle": "жасмин, цветок апельсина, цветок ночного цереуса, роза",
       "base": "ваниль, бобы тонка, майсурское сандаловое дерево"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Givenchy - Givenchy Pour Homme",
@@ -933,8 +1090,8 @@ priceCategory: 550,
       "middle": "ветивер, лаванда",
       "base": "лабданум, кедр"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Zielinski & Rozen - Pink Pepper",
@@ -945,8 +1102,8 @@ priceCategory: 550,
       "middle": "корица, элеми",
       "base": "кожа, амбра"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Lanvin - Éclat d’Arpège",
@@ -957,8 +1114,8 @@ priceCategory: 550,
       "middle": "чай, пион, цвет персика",
       "base": "мускус, амбра, вирджинский кедр"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Givenchy - Ange ou Démon Le Secret",
@@ -969,8 +1126,8 @@ priceCategory: 550,
       "middle": "жасмин самбак, пион, водяная лилия, роза, гедион",
       "base": "белый мускус, светлое дерево, пачули, amberwood, ваниль"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Tiziana Terenzi - Kirke",
@@ -981,8 +1138,8 @@ priceCategory: 550,
       "middle": "ландыш",
       "base": "мускус, сандал, ваниль, пачули, гелиотроп"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Boadicea the Victorious - Heroine",
@@ -993,8 +1150,8 @@ priceCategory: 550,
       "middle": "жасмин, роза",
       "base": "ваниль, мускус, корень ириса, ветивер"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Haute Fragrance Company - Devil’s Intrigue",
@@ -1005,8 +1162,8 @@ priceCategory: 550,
       "middle": "сандал, цветок апельсина",
       "base": "ваниль, кашмеран, древесные ноты"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Trussardi - Trussardi Donna",
@@ -1017,8 +1174,8 @@ priceCategory: 550,
       "middle": "жасмин, африканский апельсиновый цвет, лотос",
       "base": "ваниль, сандал, пачули, вирджинский кедр"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Bvlgari - Tygar",
@@ -1030,8 +1187,8 @@ priceCategory: 550,
       "base": "ambroxan, мускус, ветивер, пачули"
     },
 "hit":true,
-    "prices": { "7": 1300, "15": 2500, "30": 4500, "50": 8000, "100": 15000 },
-priceCategory: 800,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Dior - Sauvage",
@@ -1043,8 +1200,8 @@ priceCategory: 800,
       "base": "амброксан, ветивер, кедр"
     },
 "hit":true,
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Parfums de Marly - Althair",
@@ -1055,8 +1212,8 @@ priceCategory: 550,
       "middle": "Бурбонская ваниль, элеми",
       "base": "пралине, мускус, Ambroxan, гваяк, бобы тонка, засахаренный миндаль"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Orlov Paris - De Young Red",
@@ -1067,8 +1224,8 @@ priceCategory: 800,
       "middle": "малина, роза, жасмин",
       "base": "Akigalawood, мускус, сандал, амбра"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Escentric Molecules - Escentric 02",
@@ -1079,8 +1236,8 @@ priceCategory: 800,
       "middle": "",
       "base": "амброксан, жасмин, ирис, Iso E Super"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Tom Ford - Tobacco Oud",
@@ -1091,8 +1248,8 @@ priceCategory: 550,
       "middle": "пряности, корица, кориандр",
       "base": "табак, уд, ладан, сандал, пачули, бензоин, ваниль, кедр"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Juliette Has A Gun - Not A Perfume",
@@ -1103,8 +1260,8 @@ priceCategory: 550,
       "middle": "",
       "base": "цеталокс"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Chanel - Bleu De Chanel",
@@ -1115,8 +1272,8 @@ priceCategory: 550,
       "middle": "имбирь, мускатный орех, жасмин, дыня",
       "base": "ладан, амбра, кедр, сандал, пачули, Amberwood, лабданум"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
 
   {
@@ -1128,8 +1285,8 @@ priceCategory: 550,
       "middle": "вишня, слива, турецкая роза, жасмин самбак",
       "base": "ваниль, бобы тонка, корица, перуанский бальзам, сандал, бензоин, гвоздика, кедр, пачули, ветивер"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Clive Christian - Jump Up and Kiss Me Hedonistic",
@@ -1141,8 +1298,8 @@ priceCategory: 550,
       "base": "амбра, кожа, бобы тонка, ваниль, сандал, мускус, кашмировое дерево, лабданум, пачули, ветивер, мох"
     },
 "hit": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Zielinski & Rozen - Black Pepper & Amber, Neroli",
@@ -1153,8 +1310,8 @@ priceCategory: 800,
       "middle": "амбра",
       "base": "нероли"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Elixirs of Eden - Captain Black",
@@ -1165,8 +1322,8 @@ priceCategory: 550,
       "middle": "сандал, пачули",
       "base": "ваниль, мёд"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Amouage - Interlude Man",
@@ -1177,8 +1334,9 @@ priceCategory: 550,
       "middle": "ладан, опопонакс, амбра, лабданум",
       "base": "агаровое дерево (уд), кожа, сандал, пачули"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "By Kilian - Good Girl Gone Bad",
@@ -1189,8 +1347,9 @@ priceCategory: 550,
       "middle": "индийский тубероза, нарцисс",
       "base": "янтарь, кедр"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "By Kilian - Black Phantom Memento Mori Anniversary Edition",
@@ -1201,8 +1360,9 @@ priceCategory: 550,
       "middle": "тёмный шоколад, кофе, миндаль, сахарный тростник",
       "base": "карамель, сандал, гелиотроп"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "By Kilian - Smoking Hot",
@@ -1213,8 +1373,8 @@ priceCategory: 550,
       "middle": "корица, табак",
       "base": "бурбонская ваниль, лакричник, мускатный шалфей"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Creed - Aventus",
@@ -1226,8 +1386,9 @@ priceCategory: 800,
       "base": "дубовый мох, амбра, мускус, ваниль"
     },
 "hit": true,
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Boadicea the Victorious - Nemer",
@@ -1238,8 +1399,9 @@ priceCategory: 550,
       "middle": "марокканская роза, турецкая роза, классическая роза",
       "base": "пачули, сандал, мох, кедр, мускус, кашмировое дерево, киприол, амбра, ваниль"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Mancera - Red Tobacco",
@@ -1250,8 +1412,9 @@ priceCategory: 550,
       "middle": "пачули, жасмин",
       "base": "табак, мадагаскарская ваниль, амбра, сандаловое дерево, гваяк, белый мускус, ветивер"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Creed - Viking",
@@ -1262,8 +1425,9 @@ priceCategory: 550,
       "middle": "лаванда, болгарская роза, гвоздика (пряность), ямайский перец, корень ириса, жасмин",
       "base": "кедр, белый мускус, ветивер, бобы тонка"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Tom Ford - Vanilla Sex",
@@ -1274,8 +1438,9 @@ priceCategory: 550,
       "middle": "ваниль, цветочные ноты",
       "base": "абсолют ванили, Ultravanil, бобы тонка, сандал"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Marc-Antoine Barrois - Tilia",
@@ -1286,8 +1451,9 @@ priceCategory: 550,
       "middle": "гелиотроп, ветивер, цветок апельсина",
       "base": "Ambrofix, Georgywood"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Marc-Antoine Barrois - Ganymede",
@@ -1299,8 +1465,9 @@ priceCategory: 550,
       "base": "минеральные ноты, замша, Akigalawood, мускус, кедр, пачули"
     },
 "hit": true,
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Ex Nihilo - Blue Talisman",
@@ -1311,8 +1478,9 @@ priceCategory: 550,
       "middle": "апельсиновый цвет, Georgywood™",
       "base": "Akigalawood™, мускус, Ambrofix™"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Initio Parfums Privés - Side Effect",
@@ -1323,8 +1491,10 @@ priceCategory: 550,
       "middle": "табак, шафран",
       "base": "сандал, гедион"
     },
-    "prices": { "7": 700, "15": 1300, "30": 2500, "50": 4500, "100": 8000 },
-priceCategory: 800,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+weekDiscount: 10,           // Аромат недели
+  discountLabel: "-10%"
   },
   {
     "name": "Tom Ford - Cherry Smoke",
@@ -1335,13 +1505,9 @@ priceCategory: 800,
       "middle": "китайский османтус с нотами абрикоса, оливы и кожи",
       "base": "дымное дерево, ципреол, уд, глубокий древесный шлейф"
     },
-    "prices": {
-      "7": [550, 700],
-      "15": [1100, 1300],
-      "30": [1980, 2500],
-      "50": [2750, 4500],
-      "100": [4950, 8000]},
-priceCategory: 550,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+ 
     },
   {
     "name": "Richard - White Chocola",
@@ -1352,13 +1518,13 @@ priceCategory: 550,
       "middle": "белый шоколад, ваниль",
       "base": "миндальный цветок, персиковый цветок, вишнёвый цветок, мимоза, белый мускус, сандал"
     },
-    "prices": {
-      "7": [550, 800],
-      "15": [1100, 1400],
-      "30": [1980, 2500],
-      "50": [2750, 4500],
-      "100": [4950, 8000]},
-priceCategory: 550,
+   "prices": {
+      "7": [605, 770],
+      "15": [1210, 1430],
+      "30": [2723, 2750],
+      "50": [3779, 5040],
+      "100": [5445, 8800]},
+priceCategory: 605,
     },
   {
     "name": "Arabian Oud - Madawi Gold Edition",
@@ -1369,8 +1535,9 @@ priceCategory: 550,
       "middle": "бобы тонка, цветок ананаса, жасмин",
       "base": "ваниль, пачули"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Ormonde Jayne - Montabaco Intensivo",
@@ -1381,8 +1548,9 @@ priceCategory: 550,
       "middle": "чай, гедион, фиалка, роза, магнолия",
       "base": "табак, Iso E Super, мох, замша, сандал, серая амбра, бобы тонка"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Creed - Absolu Aventus",
@@ -1393,8 +1561,9 @@ priceCategory: 550,
       "middle": "имбирь, цитрон, корица, кардамон, роза",
       "base": "пачули, ветивер, дубовый мох, Ambroxan, эвернил, мускус, сандал, бобы тонка"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Tom Ford - Bitter Peach",
@@ -1405,8 +1574,9 @@ priceCategory: 550,
       "middle": "гелиотроп, ром, коньяк, давана, жасмин",
       "base": "сандал, бензоин, кашмеран, ваниль, бобы тонка, лабданум, стиракс, пачули, ветивер"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Vilhelm Parfumerie - Dear Polly",
@@ -1417,8 +1587,9 @@ priceCategory: 550,
       "middle": "чёрный чай",
       "base": "чёрная амбра, мускус, дубовый мох"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Maison Crivelli - Hibiscus Mahajád",
@@ -1429,8 +1600,8 @@ priceCategory: 550,
       "middle": "роза (дамасская), гибискус",
       "base": "кожа, ваниль, амбра, корица, амбретта"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2500, "50": 4500, "100": 8000 },
-priceCategory: 800,
+    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Louis Vuitton - Imagination",
@@ -1442,8 +1613,8 @@ priceCategory: 800,
       "base": "китайский чёрный чай, Ambroxan, гваяк, олибанум"
     },
 "hit": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Initio Parfums Privés - Oud for Happiness",
@@ -1454,8 +1625,9 @@ priceCategory: 800,
       "middle": "лакричник, уд, кедр",
       "base": "ваниль, травы, мускус"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Ajmal - Amber Wood",
@@ -1466,8 +1638,9 @@ priceCategory: 550,
       "middle": "кедр, корень ириса",
       "base": "амбра, древесные ноты, пачули"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Al-Rehab - Soft",
@@ -1478,8 +1651,8 @@ priceCategory: 550,
       "middle": "жасмин, флердоранж",
       "base": "мускус, амбра"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
   },
   {
     "name": "Lalique - Encre Noire",
@@ -1490,8 +1663,9 @@ priceCategory: 550,
       "middle": "ветивер",
       "base": "кашемировое дерево, мускус"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Al-Rehab - Choco Musk",
@@ -1502,8 +1676,9 @@ priceCategory: 550,
       "middle": "цветочные ноты",
       "base": "мускус, ваниль"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Amouage - Interlude Woman",
@@ -1514,8 +1689,9 @@ priceCategory: 550,
       "middle": "ладан, грецкий орех, бессмертник, киви, мёд, опопонакс, кофе, сандал, роза, цветок апельсина, жасмин",
       "base": "кожа, бензоин, уд, амбра, сандал, бобы тонка, дубовый мох, ваниль, мускус"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Yves Saint Laurent - Libre",
@@ -1526,8 +1702,9 @@ priceCategory: 550,
       "middle": "лаванда, апельсиновый цвет, жасмин",
       "base": "ваниль, кедр, амбра, мускус"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Tiffany & Co - Tiffany",
@@ -1538,8 +1715,9 @@ priceCategory: 550,
       "middle": "ирис, роза, чёрная смородина, персик",
       "base": "мускус, пачули"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Byredo - Bal d'Afrique",
@@ -1550,8 +1728,9 @@ priceCategory: 550,
       "middle": "цикламен, жасмин, фиалка",
       "base": "ветивер, амбра, мускус, кедр"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Xerjoff - Erba Gold",
@@ -1562,8 +1741,9 @@ priceCategory: 550,
       "middle": "дыня, груша, зелёное яблоко, корица, кардамон из Гватемалы, гвоздика (пряность)",
       "base": "белый мускус, мадагаскарская ваниль, амбра, древесные ноты"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Shaik - Opulent Shaik Classic No 77",
@@ -1574,8 +1754,9 @@ priceCategory: 550,
       "middle": "герань, корица, яблоко, гвоздика (пряность)",
       "base": "пачули, ваниль, мускус, лабданум, кедр, дубовый мох"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Tom Ford - Tobacco Vanille",
@@ -1586,8 +1767,9 @@ priceCategory: 550,
       "middle": "ваниль, какао, бобы тонка, цветочный аккорд",
       "base": "сухофрукты, древесные ноты"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Nasomatto - Black Afgano",
@@ -1599,8 +1781,8 @@ priceCategory: 550,
       "base": "ладан, древесные аккорды, агаровое дерево (уд)"
     },
 "hit": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Rosendo Mateu - Nº 5 Floral, Amber, Sensual Musk",
@@ -1611,8 +1793,8 @@ priceCategory: 800,
       "middle": "гвоздика (цветок), ландыш",
       "base": "амбра, ваниль, мускус"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Roja Dove - Isola Blu",
@@ -1623,8 +1805,8 @@ priceCategory: 800,
       "middle": "яблоко, чёрная смородина, цветок апельсина, чампака, жасмин, кокос, лилия",
       "base": "кедр, берёза, трава, ягоды можжевельника, мускус, розовый перец, серая амбра, амбра, дубовый мох, мате, пачули, анис, бобы тонка, лабданум, кожа, ваниль, корень ириса"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Thomas Kosmala - No. 4 Après l’Amour",
@@ -1635,8 +1817,9 @@ priceCategory: 800,
       "middle": "ароматические специи",
       "base": "мускус, амбра, древесные ноты"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Orto Parisi - Brutus",
@@ -1647,8 +1830,9 @@ priceCategory: 550,
       "middle": "лаванда, герань, роза",
       "base": "пачули, кедр, мускус, амбра, лабданум, дубовый мох"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Creed - Silver Mountain Water",
@@ -1659,8 +1843,9 @@ priceCategory: 550,
       "middle": "зелёный чай, чёрная смородина",
       "base": "мускус, сандал, гальбанум, петитгрейн"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Kayali Fragrances - Eden Juicy Apple 01",
@@ -1671,8 +1856,8 @@ priceCategory: 550,
       "middle": "лесные ягоды, цветок малины, жасмин, майская роза",
       "base": "сахар, мускус, цветок ванили, амбра, мох"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "By Kilian - Apple Brandy on the Rocks",
@@ -1683,8 +1868,8 @@ priceCategory: 800,
       "middle": "яблоко, ром, бренди, ананас, ваниль, мох",
       "base": "кедр, Ambroxan"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Hormone Paris - Gaba",
@@ -1697,8 +1882,8 @@ priceCategory: 800,
     },
 "new": true,
 "hit": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Le Labo - Another 13",
@@ -1709,8 +1894,9 @@ priceCategory: 800,
       "middle": "амбретта, амилсалицилат, мох, жасмин",
       "base": "Iso E Super, cetalox, helvetolide, ambrettolide"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Clive Christian - Blonde Amber",
@@ -1723,8 +1909,8 @@ priceCategory: 550,
     },
 "hit": true,
 "new": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Maison Crivelli - Oud Cédénza",
@@ -1735,8 +1921,8 @@ priceCategory: 800,
       "middle": "финики, уд, карамель, сахарный тростник, amberwood, ладан, мирра, давана",
       "base": "мадагаскарская ваниль, бобы тонка, масло какао, кожа, бензоин, мускус, пачули, лабданум, мате"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "By Kilian - Angels' Share",
@@ -1748,9 +1934,11 @@ priceCategory: 800,
       "base": "ваниль, пралине, сандал, засахарённый миндаль"
     },
 "new": true,
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
-  },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+weekDiscount: 10,           // Аромат недели
+  discountLabel: "-10%"
+},
   {
     "name": "La Sultane de Saba - Ambre Vanille Patchouli",
     "gender": "Унисекс",
@@ -1762,8 +1950,9 @@ priceCategory: 550,
     },
 "hit": true,
 "new": true,
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Roja Parfums - Diaghilev",
@@ -1775,8 +1964,8 @@ priceCategory: 550,
       "base": "бензоин, пачули, гвоздика, мускатный орех, кожа, лабданум, ветивер, дубовый мох, мускус, амбретта, стиракс, ваниль, гваяковое дерево, перуанский бальзам, цибетин"
     },
 "new": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Hormone Paris - Testosterone (This Is Not Testosterone)",
@@ -1788,8 +1977,10 @@ priceCategory: 800,
       "base": "пралине, сандал, мускус"
     },
 "new": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+weekDiscount: 10,           // Аромат недели
+  discountLabel: "-10%"
   },
   {
     "name": "Louis Vuitton - Symphony",
@@ -1802,8 +1993,9 @@ priceCategory: 800,
     },
 "hit": true,
 "new": true,
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+
   },
   {
     "name": "Boadicea The Victorious - Blue Sapphire",
@@ -1815,8 +2007,8 @@ priceCategory: 550,
       "base": "кашемировое дерево, индийский уд, индонезийские пачули, гаитянский ветивер, вирджинский кедр, испанский лабданум, канадская ель, амбра"
     },
 "new": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Tiziana Terenzi - Gumin",
@@ -1827,8 +2019,9 @@ priceCategory: 800,
       "middle": "озон, амбра, фиалка, жасмин, роза",
       "base": "мускус, сандал, берёза, уд"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Orto Parisi - Terroni",
@@ -1839,8 +2032,8 @@ priceCategory: 550,
       "middle": "берёза, амбра, бензоин",
       "base": "гваяк, ветивер, кедр, мускус, пачули, мох, бобы тонка, ваниль"
     },
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Creed - Aventus Black (Limited Edition)",
@@ -1851,8 +2044,9 @@ priceCategory: 800,
       "middle": "ананас, пачули, марокканский жасмин",
       "base": "берёза, мускус, дубовый мох, Ambroxan, кедр"
     },
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
 {
     "name": "KILIAN Paris - Good Girl Gone Bad Extreme",
@@ -1864,8 +2058,9 @@ priceCategory: 550,
       "base": "тубероза, нарцисс"
     },
 "new": true,
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
   },
   {
     "name": "Clive Christian - Noble Collection XXI Art Deco Amberwood",
@@ -1878,8 +2073,10 @@ priceCategory: 550,
     },
 "new": true,
 "hit": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+weekDiscount: 10,           // Аромат недели
+  discountLabel: "-10%"
   },
   {
     "name": "Roja Parfums - Elysium Pour Homme",
@@ -1891,8 +2088,8 @@ priceCategory: 800,
       "base": "гальбанум, розовый перец, киприол, ветивер, кедр, ягоды можжевельника, бензоин, ваниль, лабданум, кожа, амбра, мускус"
     },
 "new": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
  {
     "name": "Xerjoff - Naxos",
@@ -1904,8 +2101,8 @@ priceCategory: 800,
       "base": "табак, бобы тонка"
     },
 "new": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "KILIAN - Love Don’t Be Shy",
@@ -1918,8 +2115,9 @@ priceCategory: 800,
     },
 "new": true,
 "hit": true,
-    "prices": { "7": 550, "15": 1100, "30": 1980, "50": 2750, "100": 4950 },
-priceCategory: 550,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+
   },
   {
     "name": "Parfums de Marly - Delina Exclusif",
@@ -1932,10 +2130,10 @@ priceCategory: 550,
     },
 "new": true,
 "hit": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
-  {
+ {
     "name": "Les Liquides Imaginaires - Blanche Bête",
     "gender": "Унисекс",
     "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/e75915e320b5d80b0b344e4bff128ff933e914e9/images/catalog/photo_3_2026-01-26_12-15-01.jpg",
@@ -1946,8 +2144,12 @@ priceCategory: 800,
     },
 "new": true,
 "hit": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+//"preorder": true,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+//"outOfStock": true,        // ← вот это главное
+  // можно добавить сообщение
+  "outOfStockText": "Нет в наличии" 
   },
   {
     "name": "Kilian - Straight to Heaven White Cristal",
@@ -1959,8 +2161,8 @@ priceCategory: 800,
       "base": "вирджинский кедр, мускус, амбра, ваниль, гваяк, кожа"
     },
 "new": true,
-    "prices": { "7": 800, "15": 1500, "30": 2700, "50": 4500, "100": 8000 },
-priceCategory: 800,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
   },
   {
     "name": "Antonio Banderas - Blue Seduction",
@@ -1972,39 +2174,280 @@ priceCategory: 800,
       "base": "древесные ноты"
     },
 "new": true,
-    "prices": { "7": 300, "15": 550, "30": 1100, "50": 1980 },
-priceCategory: 550,
+    "prices": { "7": 330, "15": 605, "30": 1210, "50": 2180 },
+ 
   },
+{
+  "name": "Dolce&Gabbana - Pineapple",
+  "gender": "Унисекс",
+  "img": "https://github.com/veronikakor326-cpu/BabaysPerfume/blob/main/images/catalog/photo_1_2026-02-11_19-54-32.jpg?raw=true",
+  "notes": {
+    "top": "ананас, сицилийский мандарин",
+    "middle": "жасмин самбак",
+    "base": "абсолют ванили, серая амбра, орхидея, табак"
+  },
+"new": true,
+  "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+},
+ {
+  "name": "Ex Nihilo - Fleur Narcotique Extrait",
+  "gender": "Унисекс",
+  "img": "https://github.com/veronikakor326-cpu/BabaysPerfume/blob/main/images/catalog/photo_2_2026-02-11_19-54-33.jpg?raw=trues",
+  "notes": {
+    "top": "личи, бергамот, османтус",
+    "middle": "пион, цветок апельсина, фрезия, жасмин",
+    "base": "мох, сандал, мускус"
+  },
+"new": true,
+ "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+},
+  {
+    "name": "The House of Oud - Keep Glazed",
+    "gender": "Унисекс",
+    "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/02fc80a7528d47628be02d55efc43fdafc8f3b24/images/catalog/photo_3_2026-03-07_20-31-03.jpg",
+    "notes": {
+      "top": "замороженный лимон, манго",
+      "middle": "взбитые сливки, кокос, имбирь",
+      "base": "мускус"
+    },
+    "new": true,
+  "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+ priceCategory: 880,
+
+  },
+  {
+    "name": "Puredistance - White №6",
+    "gender": "Женский",
+    "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/02fc80a7528d47628be02d55efc43fdafc8f3b24/images/catalog/photo_2_2026-03-07_20-31-03.jpg",
+    "notes": {
+      "top": "бергамот",
+      "middle": "корень ириса, роза",
+      "base": "ветивер, пачули, сандал, бобы тонка, мускус"
+    },
+    "new": true,
+ "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+  },
+  {
+    "name": "BabaysPerfume - Wine Cellar",
+  "gender": "Унисекс",
+  "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/02fc80a7528d47628be02d55efc43fdafc8f3b24/images/catalog/photo_4_2026-03-07_20-31-03.jpg",
+  "notes": {
+    "top": "",
+    "middle": "",
+    "base": "виноград, красное вино"
+  },
+  "new": true,
+  "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+  },
+  {
+    "name": "Etat Libre d’Orange - Putain des Palaces",
+    "gender": "Женский",
+    "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/02fc80a7528d47628be02d55efc43fdafc8f3b24/images/catalog/photo_1_2026-03-07_20-31-03.jpg",
+    "notes": {
+      "top": "мандарин, имбирь, малина",
+      "middle": "ирис, рисовая пудра",
+      "base": "бобы тонка, сандаловое дерево, мускус"
+    },
+    "new": true,
+ "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+  },
+  {
+    "name": "Amouage - Guidance 46",
+    "gender": "Унисекс",
+    "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/02fc80a7528d47628be02d55efc43fdafc8f3b24/images/catalog/photo_5_2026-03-07_20-31-03.jpg",
+    "notes": {
+      "top": "розовая вода, груша, лесной орех, горький миндаль, олибанум, розовый перец",
+      "middle": "роза, османтус, шафран, жасмин самбак",
+      "base": "сандал, Akigalawood, ваниль, амбретта, джордживуд, серая амбра, лабданум, нагармота"
+    },
+    "new": true,
+ "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+weekDiscount: 10,           // Аромат недели
+  discountLabel: "-10%"
+  },
+  {
+  "name": "Givenchy - Irresistible",
+    "gender": "Женский",
+    "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/e70c46a7f81766bcc1a3485da52ac00c12394313/images/catalog/5271600343689141518.jpg",
+    "notes": {
+      "top": "груша, амбретта",
+      "middle": "роза, ирис",
+      "base": "мускус, вирджинский кедр"
+    },
+"new": true,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
+  },
+  {
+    "name": "Louis Vuitton - Stellar Times",
+    "gender": "Унисекс",
+    "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/e70c46a7f81766bcc1a3485da52ac00c12394313/images/catalog/5271600343689141517.jpg",
+    "notes": {
+      "top": "",
+      "middle": "",
+      "base": "цветок апельсина, амбра, древесные ноты"
+    },
+"new": true,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+  },
+  {
+    "name": "Byredo - Bibliothèque",
+    "gender": "Унисекс",
+    "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/e70c46a7f81766bcc1a3485da52ac00c12394313/images/catalog/5271600343689141516.jpg",
+    "notes": {
+      "top": "слива, персик",
+      "middle": "фиалка, пион",
+      "base": "кожа, пачули, ваниль, мускус"
+    },
+"new": true,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
+  },
+  {
+    "name": "ZARKOPERFUME - Pink Molecule 090.09",
+    "gender": "Унисекс",
+    "img": "https://github.com/veronikakor326-cpu/BabaysPerfume/blob/main/images/catalog/5271600343689141515.jpg?raw=true",
+    "notes": {
+      "top": "шампанское, абрикос, черная бузина, черная орхидея",
+      "middle": "",
+      "base": "взбитые сливки, черное дерево, махагони"
+    },
+"new": true,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
+  },
+{
+  "name": "Amouage - Outlands",
+  "gender": "Унисекс",
+  "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/662b8e37e21d72fee153e6c8c93a61dcfefadc99/images/catalog/photo_2026-08-01_13-01-40.jpg",
+  "notes": {
+    "top": "элеми, сычуанский перец, лимон, кардамон, олибанум, бергамот",
+    "middle": "пачули, шафран, герань, анис, кориандр, роза, полынь, кумин, цветок апельсина",
+    "base": "ваниль, амбра, бензоин, олибанум, серая амбра, лабданум, уд, мускус"
+  },
+"new": true,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+  },
+  {
+    "name": "Kilian - Rolling in Love",
+    "gender": "Унисекс",
+    "img": "https://github.com/veronikakor326-cpu/BabaysPerfume/blob/main/images/catalog/5240337590274172399.jpg?raw=true",
+    "notes": {
+      "top": "миндальное молоко, амбретта",
+      "middle": "ирис, фрезия",
+      "base": "ваниль, мускус, бобы тонка"
+      },
+"new": true,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+  },
+  {
+    "name": "Bvlgari - Tygar Extrait",
+    "gender": "Мужской",
+    "img": "https://github.com/veronikakor326-cpu/BabaysPerfume/blob/main/images/catalog/5240337590274172469.jpg?raw=true",
+    "notes": {
+      "top": "грейпфрут",
+      "middle": "имбирь, амбретта",
+      "base": "амброксан, мускус, ветивер, пачули"
+      },
+"new": true,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+},
+  {
+    "name": "Giardini Di Toscana - Bianco Latte",
+    "gender": "Унисекс",
+    "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/404dfa041af40d343fb3e02501318d22c41df012/images/catalog/photo_3_2026-09-22_01-06-21.jpg",
+    "notes": {
+      "top": "карамель",
+      "middle": "кумарин, мед",
+      "base": "ваниль, белый мускус"
+    },
+    "new": true,
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
+priceCategory: 605,
+ 
+  },
+  {
+    "name": "Clive Christian - Rock Rose",
+    "gender": "Унисекс",
+    "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/404dfa041af40d343fb3e02501318d22c41df012/images/catalog/photo_2_2026-09-22_01-06-21.jpg",
+    "notes": {
+      "top": "бергамот, нероли, черный перец",
+      "middle": "лаванда, роза скалистая, фиалка, шалфей",
+      "base": "амбра, ветивер, какао, пачули"
+    },
+    "new": true,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+  },
+  {
+    "name": "Initio - Wild Rush",
+    "gender": "Унисекс",
+    "img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/404dfa041af40d343fb3e02501318d22c41df012/images/catalog/photo_1_2026-09-22_01-06-21.jpg",
+    "notes": {
+      "top": "бергамот, лаванда, красные ягоды",
+      "middle": "карамель, ваниль",
+      "base": "сандал, пачули"
+    },
+    "new": true,
+   "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+  },
+{
+"name": "Initio Parfums Privés - Narcotic Delight",
+"gender": "Унисекс",
+"img": "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/359e61366f5e69aa651285d59f596da4645a0fe7/images/catalog/photo_2026-10-13_22-57-38.jpg",
+"notes": {
+"top": "вишня, розовый перец, чёрный перец",
+"middle": "коньяк, гедион",
+"base": "табак, ваниль"
+},
+"new": true,
+"prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
+priceCategory: 880,
+},
   {
     name: "AromaBox для мужчин(свежий) • 3 × 7 мл",
     gender: "Мужской",
     img: "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/be051ed185739fb701014581df09c5d0293792a7/images/catalog/photo_1_2026-02-08_18-10-14.jpg",
     aromas: [ "Louis Vuitton - Imagination", "Bvlgari - Tygar", "Roja dove - Elysium" ],
-    prices: { fixed: 2190 },
+    prices: { fixed: 2400 },
     mlFixed: "21 мл (3×7)",
     nabory: true,
-    new: true
+  
   },
   {
     name: "AromaBox (комплиментарный)• 3 × 7 мл",
     gender: "Унисекс",
     img: "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/be051ed185739fb701014581df09c5d0293792a7/images/catalog/photo_3_2026-02-08_18-10-14.jpg",
     aromas: ["Clive Christian - Blonde Amber", "Clive Christian - Hedonistic", "Hormone Paris - Testosterone"],
-    prices: { fixed: 2190 },
+    prices: { fixed: 2400 },
     mlFixed: "21 мл (3×7)",
     nabory: true,
     hit: true,
-    new: true
+ 
   },
   {
     name: "AromaBox для женщин• 3 × 7 мл",
     gender: "Женский",
     img: "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/be051ed185739fb701014581df09c5d0293792a7/images/catalog/photo_2_2026-02-08_18-10-14.jpg",
     aromas: ["Parfum de marly - Delina Exclusif", "Orlov Paris - De Young Red", "Louis Vuitton - Symphony"],
-    prices: { fixed: 2190 },
+    prices: { fixed: 2400 },
     mlFixed: "21 мл (3×7)",
     nabory: true,
-    new: true
+  
   },
   {
     name: "Собрать свой AromaBox",
@@ -2017,12 +2460,24 @@ priceCategory: 550,
   }
 ];
 
-// Генерация slug
+// === ГЕНЕРАЦИЯ SLUG (обязательно замени старый блок на этот) ===
 catalog.forEach(item => {
-  if (!item.slug) {
-    let namePart = item.name;
-    if (item.name.includes('—')) namePart = item.name.split('—')[1].trim();
-    item.slug = namePart.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '');
+  if (item.name) {
+    let slug = item.name
+      .toLowerCase()
+      .replace(/[\s—–−\u2014\u2013\u2212]+/g, '-')   // все виды тире и пробелы → -
+      .replace(/[^a-z0-9-]/g, '')                     // оставляем только буквы, цифры, дефис
+      .replace(/-+/g, '-')                            // несколько дефисов → один
+      .replace(/^-|-$/g, '');                         // убираем дефисы по краям
+
+    item.slug = slug;
+  }
+});
+// Проверка slug'ов (для отладки — можно потом удалить)
+console.log("=== SLUGS после генерации ===");
+catalog.forEach(item => {
+  if (item.name.includes("Testosterone") || item.name.includes("Dear Polly")) {
+    console.log(item.name + " → " + item.slug);
   }
 });
 
@@ -2107,9 +2562,51 @@ let searchQuery="";
 function createProductCard(item) {
   const div = document.createElement("div");
   div.className = "card";
+
   let badges = "";
-  if (item.hit) badges += `<div style="position:absolute;top:8px;left:8px;background:var(--accent);color:#fff;padding:2px 8px;border-radius:6px;font-size:11px">ХИТ</div>`;
-  if (item.new) badges += `<div style="position:absolute;top:32px;left:8px;background:var(--dark);color:#fff;padding:2px 8px;border-radius:6px;font-size:11px">NEW</div>`;
+
+  if (item.outOfStock) {
+    badges += `
+      <div style="position:absolute;top:8px;left:8px;background:#c44;color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;z-index:15;">
+        ❌ НЕ В НАЛИЧИИ
+      </div>`;
+    div.style.opacity = "0.75";
+    div.style.cursor = "not-allowed";
+  } 
+  else if (item.hit) {
+    badges += `<div style="position:absolute;top:8px;left:8px;background:var(--accent);color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;z-index:10;">ХИТ</div>`;
+  }
+  if (item.new) {
+    badges += `<div style="position:absolute;top:32px;left:8px;background:var(--dark);color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;z-index:10;">NEW</div>`;
+  }
+  if (item.preorder) {
+    badges += `<div style="position:absolute;top:56px;left:8px;background:#c0392b;color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;">ПРЕДЗАКАЗ</div>`;
+  }
+
+  // === ПЛАШКА СКИДКИ с процентом (−10% / −3%) ===
+  if (item.weekDiscount && item.weekDiscount > 0) {
+    const discountText = `−${item.weekDiscount}%`;
+    const isBigDiscount = item.weekDiscount >= 10;   // Аромат недели — ярче
+
+    badges += `
+      <div style="position:absolute; top:8px; right:8px; 
+                  background: ${isBigDiscount ? '#e74c3c' : '#f39c12'};
+                  color: #fff; 
+                  padding: 5px 11px; 
+                  border-radius: 50%; 
+                  font-size: 13px; 
+                  font-weight: 800; 
+                  box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+                  min-width: 38px; 
+                  height: 38px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  line-height: 1;
+                  z-index: 10;">
+        ${discountText}
+      </div>`;
+  }
 
   if (item.isConstructor) {
     div.style.width = "160px";
@@ -2124,18 +2621,16 @@ function createProductCard(item) {
     div.style.textAlign = "center";
     div.style.cursor = "pointer";
     div.style.boxShadow = "0 8px 24px rgba(179,135,58,0.4)";
+
     div.innerHTML = `
       <div style="font-size:48px; margin-bottom:12px;">🎁</div>
       <div style="font-size:18px; font-weight:700; margin-bottom:8px;">Собрать свой AromaBox</div>
-      <div style="font-size:13px; opacity:0.9; padding:0 12px;">
-        
-      </div>
+      <div style="font-size:13px; opacity:0.9; padding:0 12px;"></div>
     `;
     div.onclick = () => {
       document.getElementById("aromaBoxBack").style.display = "flex";
     };
   } else {
-  // Всегда только гендер — для всех карточек (включая наборы)
   const metaContent = item.gender || '';
 
   div.innerHTML = `
@@ -2143,45 +2638,143 @@ function createProductCard(item) {
     ${badges}
     <div class="info">
       <div class="name">${item.name}</div>
-      <div class="meta">${metaContent}</div>  <!-- ← ТОЛЬКО гендер, состав НЕ пишем -->
+      <div class="meta">${metaContent}</div>
+      ${getCardPriceHTML(item)}
     </div>
   `;
-  div.onclick = () => openModal(item);
-}
+
+  if (!item.outOfStock) {
+      div.onclick = () => openModal(item);
+    }
+  }
+
   return div;
 }
+function getCardPriceHTML(item) {
+  if (item.nabory && item.prices && item.prices.fixed) {
+    return `<div style="font-size:13px;color:var(--accent);font-weight:700;margin-top:6px;">${item.prices.fixed} ₽</div>`;
+  }
+  if (!item.priceCategory) return '';
 
+  if (item.weekDiscount && item.weekDiscount > 0) {
+    const discounted = Math.round(item.priceCategory * (1 - item.weekDiscount / 100));
+    return `
+      <div style="font-size:13px;margin-top:6px;display:flex;gap:6px;align-items:center;">
+        <span style="text-decoration:line-through;color:#999;font-size:12px;">${item.priceCategory} ₽</span>
+        <span style="color:var(--accent);font-weight:700;">${discounted} ₽</span>
+        <span style="font-size:11px;color:#e74c3c;">${item.discountLabel || ''}</span>
+      </div>`;
+  } else {
+    return `<div style="font-size:13px;color:var(--accent);font-weight:600;margin-top:6px;">от ${item.priceCategory} ₽</div>`;
+  }
+}
 function renderHomeSections() {
-  hitProducts.innerHTML = ""; catalog.filter(i=>i.hit).forEach(i=>hitProducts.appendChild(createProductCard(i)));
-  newProducts.innerHTML = ""; catalog.filter(i=>i.new).forEach(i=>newProducts.appendChild(createProductCard(i)));
-  naboryProducts.innerHTML = ""; 
+  // Хиты
+  hitProducts.innerHTML = "";
+  catalog.filter(i => i.hit).forEach(i => hitProducts.appendChild(createProductCard(i)));
+
+ // Новинки (с реверсом)
+newProducts.innerHTML = "";
+catalog
+  .filter(i => i.new)
+  .reverse()
+  .forEach(i => {
+    // Важно: принудительно ставим priceCategory, если его нет
+    if (!i.priceCategory && i.prices) {
+      i.priceCategory = typeof i.prices["7"] === "number" 
+        ? i.prices["7"] 
+        : (Array.isArray(i.prices["7"]) ? i.prices["7"][0] : 550);
+    }
+    newProducts.appendChild(createProductCard(i));
+  });
+  // Наборы
+  naboryProducts.innerHTML = "";
   const constructor = catalog.find(i => i.isConstructor);
   if (constructor) naboryProducts.appendChild(createProductCard(constructor));
-  catalog.filter(i=>i.nabory && !i.isConstructor).forEach(i=>naboryProducts.appendChild(createProductCard(i)));
-}
+  catalog.filter(i => i.nabory && !i.isConstructor).forEach(i => naboryProducts.appendChild(createProductCard(i)));
 
-function renderCatalog(){
-  grid.innerHTML="";
-  const q = searchQuery.trim().toLowerCase();
+  // === НОВЫЙ РАЗДЕЛ — АКЦИИ ===
+// === РАЗДЕЛ АКЦИИ на главной — большая скидка идёт первой ===
+const actionProducts = document.getElementById("actionProducts");
+if (actionProducts) {
+  actionProducts.innerHTML = "";
 
-  let results = catalog.filter(item=>{
-    if(["Женский","Мужской","Унисекс"].includes(activeGender)&&item.gender!==activeGender) return false;
-    if(activeGender==="hit"&&!item.hit) return false;
-    if(activeGender==="new"&&!item.new) return false;
-    if(activeGender==="nabory"&&!item.nabory) return false;
-    if (q && !item.name.toLowerCase().includes(q)) return false;
-    return true;
+  let actionItems = catalog.filter(i => i.weekDiscount && i.weekDiscount > 0);
+
+  // Сортировка: товар с большей скидкой всегда первый (10% → 3%)
+  actionItems.sort((a, b) => {
+    return (b.weekDiscount || 0) - (a.weekDiscount || 0);
   });
 
-  if(!results.length){
-    grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;color:#777;padding:20px">По вашему запросу ничего не найдено.</div>`;
+  actionItems.forEach(i => actionProducts.appendChild(createProductCard(i)));
+}
+}
+function renderCatalog() {
+  grid.innerHTML = "";
+  const q = searchQuery.trim().toLowerCase();
+
+  let results = catalog.filter(item => {
+    // Фильтры по категориям
+    if (["Женский","Мужской","Унисекс"].includes(activeGender) && item.gender !== activeGender) return false;
+    if (activeGender === "hit" && !item.hit) return false;
+    if (activeGender === "new" && !item.new) return false;
+    if (activeGender === "nabory" && !item.nabory) return false;
+    if (activeGender === "action" && (!item.weekDiscount || item.weekDiscount <= 0)) return false;
+
+    // Если ничего не ищут — показываем всё
+    if (!q) return true;
+
+    const lowerQ = q;
+
+    // 1. Поиск по названию
+    const nameMatch = item.name.toLowerCase().includes(lowerQ);
+
+    // 2. Поиск по нотам
+    let notesMatch = false;
+    if (item.notes) {
+      const allNotes = [
+        item.notes.top || "",
+        item.notes.middle || "",
+        item.notes.base || ""
+      ].join(" ").toLowerCase();
+      notesMatch = allNotes.includes(lowerQ);
+    }
+
+    // 3. Поиск по составу наборов
+    let aromasMatch = false;
+    if (item.aromas && Array.isArray(item.aromas)) {
+      aromasMatch = item.aromas.some(aroma =>
+        aroma.toLowerCase().includes(lowerQ)
+      );
+    }
+
+    return nameMatch || notesMatch || aromasMatch;
+  });
+
+  // === СОРТИРОВКА ДЛЯ РАЗДЕЛА АКЦИИ ===
+  if (activeGender === "action") {
+    results.sort((a, b) => {
+      return (b.weekDiscount || 0) - (a.weekDiscount || 0);   // большая скидка первой
+    });
+  }
+
+  // Для новинок — новые сверху
+  if (activeGender === "new") {
+    results = results.reverse();
+  }
+
+  if (!results.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#777;padding:20px">По вашему запросу ничего не найдено.</div>`;
     return;
   }
 
-  results.forEach(item=>grid.appendChild(createProductCard(item)));
+  results.forEach(item => grid.appendChild(createProductCard(item)));
 }
-
 function openModal(item){
+if (item.outOfStock) {
+    alert("Этот аромат временно отсутствует.");
+    return;
+  }
   currentItem = item;
   selectedML = null;
   selectedQualityIndex = null;
@@ -2236,40 +2829,62 @@ if (item.notes) {
 
     mlOptions.querySelectorAll(".ml").forEach(btn => {
       btn.classList.remove("selected");
+btn.onclick = () => {
+  selectedML = btn.textContent;
+  mlOptions.querySelectorAll(".ml").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
 
-      btn.onclick = () => {
-        selectedML = btn.textContent;
-        mlOptions.querySelectorAll(".ml").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
+  qualityOptions.innerHTML = "";
+  qualityBlock.style.display = "none";
+  selectedQualityIndex = null;
 
-        qualityOptions.innerHTML = "";
-        qualityBlock.style.display = "none";
-        selectedQualityIndex = null;
+  const prices = item.prices[selectedML];
 
-        const prices = item.prices[selectedML];
+  if (Array.isArray(prices)) {
+    qualityBlock.style.display = "block";
+    priceBlock.textContent = "Выберите качество";
 
-        if (Array.isArray(prices)) {
-          qualityBlock.style.display = "block";
-          priceBlock.textContent = "Выберите качество";
+    prices.forEach((price, index) => {
+      const qBtn = document.createElement("button");
+      qBtn.className = "ml";
+      qBtn.textContent = `${qualityNames[index]} — ${price} ₽`;
 
-          prices.forEach((price, index) => {
-            const qBtn = document.createElement("button");
-            qBtn.className = "ml";
-            qBtn.textContent = `${qualityNames[index]} — ${price} ₽`;
+      qBtn.onclick = () => {
+        selectedQualityIndex = index;
+        qualityOptions.querySelectorAll(".ml").forEach(b => b.classList.remove("selected"));
+        qBtn.classList.add("selected");
 
-            qBtn.onclick = () => {
-              selectedQualityIndex = index;
-              qualityOptions.querySelectorAll(".ml").forEach(b => b.classList.remove("selected"));
-              qBtn.classList.add("selected");
-              priceBlock.textContent = `Цена: ${price} ₽`;
-            };
-
-            qualityOptions.appendChild(qBtn);
-          });
+        let finalPrice = price;
+        if (item.weekDiscount && item.weekDiscount > 0) {
+          finalPrice = Math.round(price * (1 - item.weekDiscount / 100));
+          priceBlock.innerHTML = `
+            Цена за ${selectedML} мл: 
+            <span style="text-decoration:line-through;color:#999;">${price} ₽</span> 
+            <span style="color:var(--accent);font-weight:700;">${finalPrice} ₽</span>
+            <span style="font-size:13px;color:#e74c3c;margin-left:8px;">${item.discountLabel || ''}</span>
+          `;
         } else {
-          priceBlock.textContent = `Цена за ${selectedML} мл: ${prices} ₽`;
+          priceBlock.textContent = `Цена за ${selectedML} мл: ${price} ₽`;
         }
       };
+
+      qualityOptions.appendChild(qBtn);
+    });
+  } else {
+    let finalPrice = prices;
+    if (item.weekDiscount && item.weekDiscount > 0) {
+      finalPrice = Math.round(prices * (1 - item.weekDiscount / 100));
+      priceBlock.innerHTML = `
+        Цена за ${selectedML} мл: 
+        <span style="text-decoration:line-through;color:#999;">${prices} ₽</span> 
+        <span style="color:var(--accent);font-weight:700;">${finalPrice} ₽</span>
+        <span style="font-size:13px;color:#e74c3c;margin-left:8px;">${item.discountLabel || ''}</span>
+      `;
+    } else {
+      priceBlock.textContent = `Цена за ${selectedML} мл: ${prices} ₽`;
+    }
+  }
+};
     });
   }
 
@@ -2287,32 +2902,27 @@ if (item.notes) {
   modalBack.style.display = "flex";
 }
 
-function addToFav(item){
-  let finalPrice, mlText;
+function addToFav(item) {
+  let finalPrice, mlText, originalPrice = null;
 
   if (item.nabory === true) {
     finalPrice = item.prices.fixed;
     mlText = item.mlFixed || "фиксированный";
   } else {
-    if (!selectedML) {
-      alert("Выберите объём");
-      return;
-    }
+    if (!selectedML) return alert("Выберите объём");
 
-    const prices = item.prices[selectedML];
-    let finalPriceTemp;
+    let basePrice = Array.isArray(item.prices[selectedML]) 
+      ? item.prices[selectedML][selectedQualityIndex || 0] 
+      : item.prices[selectedML];
 
-    if (Array.isArray(prices)) {
-      if (selectedQualityIndex === null) {
-        alert("Выберите качество");
-        return;
-      }
-      finalPriceTemp = prices[selectedQualityIndex];
+    // Применяем скидку "Аромат недели" или 3%
+    if (item.weekDiscount && item.weekDiscount > 0) {
+      finalPrice = Math.round(basePrice * (1 - item.weekDiscount / 100));
+      originalPrice = basePrice;
     } else {
-      finalPriceTemp = prices;
+      finalPrice = basePrice;
     }
 
-    finalPrice = finalPriceTemp;
     mlText = selectedML;
   }
 
@@ -2323,25 +2933,75 @@ function addToFav(item){
     img: item.img,
     ml: mlText,
     price: finalPrice,
-    aromas: item.aromas || []  // Сохраняем состав для AromaBox
+    originalPrice: originalPrice,        // для зачёркивания
+    discountLabel: item.discountLabel || null,
+    aromas: item.aromas || [],
+    preorder: !!item.preorder
   });
 
   writeFavs(favs);
   modalBack.style.display = "none";
 }
 
-function renderFavs(){
-  const favs = readFavs();
+function renderFavs() {
+  let favs = readFavs();
+  const updatedFavs = [];
+
+favs.forEach(cartItem => {
+  const catalogItem = catalog.find(c => c.name === cartItem.name);
+  
+  let finalPrice = cartItem.price;
+  let originalPrice = null;
+  let discountLabel = null;
+
+  if (catalogItem) {
+    // === ДОБАВЛЕНО: проверка наборов ===
+    if (catalogItem.nabory && catalogItem.prices && catalogItem.prices.fixed) {
+      finalPrice = catalogItem.prices.fixed;
+    } 
+    // ==================================
+    else {
+      const mlNum = parseInt(cartItem.ml || "7") || 7;
+      
+      let basePrice = catalogItem.prices?.[mlNum]
+        ? (Array.isArray(catalogItem.prices[mlNum]) ? catalogItem.prices[mlNum][0] : catalogItem.prices[mlNum])
+        : catalogItem.priceCategory || 550;
+
+      if (typeof basePrice === "number") {
+        if (catalogItem.weekDiscount && catalogItem.weekDiscount > 0) {
+          finalPrice = Math.round(basePrice * (1 - catalogItem.weekDiscount / 100));
+          originalPrice = basePrice;
+          discountLabel = catalogItem.discountLabel || `−${catalogItem.weekDiscount}%`;
+        } else {
+          finalPrice = basePrice;
+        }
+      }
+    }
+  }
+
+  updatedFavs.push({
+    ...cartItem,
+    price: finalPrice,
+    originalPrice: originalPrice,
+    discountLabel: discountLabel
+  });
+});
+
+  // Сохраняем обновлённые цены
+  writeFavs(updatedFavs);
+
+  // Теперь рендерим
+  const currentFavs = readFavs();
   favList.innerHTML = "";
 
-  giftBlock.style.display = favs.length > 0 ? "block" : "none";
+  giftBlock.style.display = currentFavs.length > 0 ? "block" : "none";
 
-  if (!favs.length) {
+  if (!currentFavs.length) {
     favList.innerHTML = `<div style="text-align:center; color:#888; padding:20px 0;">Ваша подборка пустая.</div>`;
     document.getElementById('suggestAromaBox').style.display = "none";
     document.getElementById('suggestButtons').style.display = "none";
   } else {
-    favs.forEach((item, i) => {
+    currentFavs.forEach((item, i) => {
       const div = document.createElement("div");
       div.className = "fav-item";
       
@@ -2350,29 +3010,51 @@ function renderFavs(){
         <div style="flex-grow:1;">
           <div style="font-weight:600; font-size:15px; color:var(--dark);">${item.name}</div>
           <div style="font-size:13px;color:#666">
-            ${item.ml} — ${item.price} ₽
+            ${item.ml || '7 мл'} — 
+            ${item.originalPrice 
+              ? `<s style="color:#999;margin-right:6px;">${item.originalPrice} ₽</s>` 
+              : ''} 
+            <b style="color:var(--accent)">${item.price} ₽</b>
+            ${item.discountLabel 
+              ? `<span style="color:#e74c3c;font-size:12px;font-weight:600;margin-left:8px;">${item.discountLabel}</span>` 
+              : ''}
           </div>
         </div>
-        <button class="fav-remove" data-i="${i}" style="font-size:20px;background:transparent;border:0;color:#c44;font-weight:700;cursor:pointer">✕</button>
+        <button class="fav-remove" data-i="${i}" 
+          style="font-size:24px;background:transparent;border:0;color:#c44;font-weight:700;cursor:pointer;align-self:center;">✕</button>
       `;
 
       favList.appendChild(div);
     });
 
-    const aromas = favs.filter(f => !f.name.startsWith('AromaBox') && !f.name.startsWith('Набор') && !f.name.startsWith('Discovery') && f.ml === '7');
+    // ... (остальной код с suggestAromaBox остаётся без изменений)
+        // === БЛОК ПРЕДЛОЖЕНИЯ AROMABOX (только 2 аромата без скидки) ===
+    const aromas = currentFavs.filter(f => 
+      !f.name.startsWith('AromaBox') && 
+      !f.name.startsWith('Набор') && 
+      !f.name.startsWith('Discovery') && 
+      (f.ml === '7' || f.ml === '7 мл')
+    );
+
+    let showSuggest = false;
+
     if (aromas.length === 2) {
-      document.getElementById('suggestAromaBox').style.display = "block";
-      document.getElementById('suggestButtons').style.display = "flex";
-    } else {
-      document.getElementById('suggestAromaBox').style.display = "none";
-      document.getElementById('suggestButtons').style.display = "none";
+      // Проверяем, есть ли среди них аромат со скидкой
+      const hasDiscounted = aromas.some(cartItem => {
+        const catalogItem = catalog.find(c => c.name === cartItem.name);
+        return catalogItem && catalogItem.weekDiscount && catalogItem.weekDiscount > 0;
+      });
+
+      showSuggest = !hasDiscounted;   // показываем только если нет скидочных ароматов
     }
 
-    document.querySelectorAll(".fav-remove").forEach(btn=>{
-      btn.onclick=()=>{
-        const favs = readFavs();
-        favs.splice(btn.dataset.i,1);
-        writeFavs(favs);
+    document.getElementById('suggestAromaBox').style.display = showSuggest ? "block" : "none";
+    document.getElementById('suggestButtons').style.display = showSuggest ? "flex" : "none";
+    document.querySelectorAll(".fav-remove").forEach(btn => {
+      btn.onclick = () => {
+        let favsNew = readFavs();
+        favsNew.splice(btn.dataset.i, 1);
+        writeFavs(favsNew);
         renderFavs();
         if (bookBack.style.display === "flex") calculateTotal();
       };
@@ -2381,7 +3063,6 @@ function renderFavs(){
 
   calculateTotal();
 }
-
 document.getElementById('suggestAromaBox').onclick = () => {
   document.getElementById('suggestAromaBox').style.display = "none";
   document.getElementById('suggestButtons').style.display = "flex";
@@ -2389,29 +3070,67 @@ document.getElementById('suggestAromaBox').onclick = () => {
 
 document.getElementById('agreeSuggest').onclick = () => {
   const favs = readFavs();
-  const aromas = favs.filter(f => !f.name.startsWith('AromaBox') && !f.name.startsWith('Набор') && !f.name.startsWith('Discovery') && f.ml === '7');
-  if (aromas.length === 2) {
-    selectedAromas = aromas.map(f => {
-      return catalog.find(c => c.name === f.name);
-    });
-    const lowCount = aromas.filter(a => a.priceCategory === 550).length;
-    const highCount = aromas.filter(a => a.priceCategory === 800).length;
-    if (lowCount === 3) selectedFormat = 'standard';
-    else if (lowCount === 2 && highCount === 1) selectedFormat = 'mix';
-    else if (lowCount === 1 && highCount === 2) selectedFormat = 'hit';
-    else if (highCount === 3) selectedFormat = 'premium';
-    else selectedFormat = 'mix';
+  
+  const aromasInCart = favs.filter(f =>
+    !f.name.startsWith('AromaBox') &&
+    !f.name.startsWith('Набор') &&
+    !f.name.startsWith('Discovery') &&
+    (f.ml === '7' || f.ml === '7 мл')
+  );
 
-    const newFavs = favs.filter(f => f.name.startsWith('AromaBox') || f.name.startsWith('Набор') || f.name.startsWith('Discovery'));
-    writeFavs(newFavs);
-
-    document.getElementById("aromaBoxBack").style.display = "flex";
-    showStep(1);
-    renderSelectedSlots();
-    renderAromaGrid();
-    updateHints();
-    favBack.style.display = "none";
+  if (aromasInCart.length !== 2) {
+    alert('Должно быть ровно 2 аромата по 7 мл');
+    return;
   }
+
+  // Проверка на наличие аромата со скидкой
+  const hasDiscounted = aromasInCart.some(cartItem => {
+    const catalogItem = catalog.find(c => c.name === cartItem.name);
+    return catalogItem && catalogItem.weekDiscount && catalogItem.weekDiscount > 0;
+  });
+
+  if (hasDiscounted) {
+    alert('Ароматы со скидкой нельзя использовать для создания AromaBox');
+    return;
+  }
+
+  // Находим полные объекты из каталога
+  selectedAromas = aromasInCart.map(cartItem =>
+    catalog.find(c => c.name === cartItem.name)
+  ).filter(Boolean);
+
+  if (selectedAromas.length !== 2) {
+    alert('Не удалось найти ароматы в каталоге');
+    return;
+  }
+
+  // Определяем формат бокса
+const lowCount = selectedAromas.filter(a => a.priceCategory === 605).length;
+const highCount = selectedAromas.filter(a => a.priceCategory === 880).length;
+
+if (lowCount === 2) selectedFormat = 'standard';
+else if (lowCount === 1 && highCount === 1) selectedFormat = 'mix';
+else if (highCount === 2) selectedFormat = 'premium';
+else selectedFormat = 'mix';;
+
+  // Удаляем эти два аромата из корзины
+  const newFavs = favs.filter(f => 
+    !aromasInCart.some(a => a.name === f.name && (a.ml === '7' || a.ml === '7 мл'))
+  );
+  writeFavs(newFavs);
+
+  // Открываем конструктор
+  document.getElementById("aromaBoxBack").style.display = "flex";
+  showStep(1);
+
+  renderSelectedSlots();
+  renderAromaGrid();
+  updateHints();
+
+  // Скрываем предложение
+  document.getElementById('suggestAromaBox').style.display = "none";
+  document.getElementById('suggestButtons').style.display = "none";
+  favBack.style.display = "none";
 };
 
 document.getElementById('disagreeSuggest').onclick = () => {
@@ -2419,160 +3138,157 @@ document.getElementById('disagreeSuggest').onclick = () => {
   document.getElementById('suggestButtons').style.display = "none";
 };
 
-function calculateTotal(){
-  const favs = readFavs();
+function getDeliveryInfo() {
+  const address = (document.getElementById("deliveryAddress")?.value || "").trim();
+  const normalized = address.toLowerCase().replace(/ё/g, "е");
+  const isMoscow = /(^|[^а-я])москва([^а-я]|$)/i.test(normalized);
 
-  let sum = 0;
-  let discountBase = 0;
-
-  favs.forEach(item => {
-    const price = Number(item.price);
-    sum += price;
-
-    if (!item.name.startsWith('AromaBox') && !item.name.startsWith('Набор') && !item.name.startsWith('Discovery')) {
-      discountBase += price;
-    }
+  // Города Московской области: Яндекс ПВЗ в них стоит 200 ₽.
+  // Проверяем отдельные слова, чтобы не было совпадений внутри других слов.
+  const moscowRegionCities = [
+    "абрамцево", "апрелевка", "балашиха", "белоозерский", "бронницы", "верея",
+    "видное", "волоколамск", "воскресенск", "высоковск", "голицын", "дедовск",
+    "дзержинский", "дмитров", "долгопрудный", "домодедово", "дрезна", "егорьевск",
+    "жуковский", "зарайск", "звенигород", "ивантеевка", "истра", "кашира", "клин",
+    "коломна", "королев", "котельники", "красноармейск", "красногорск", "краснозаводск",
+    "краснознаменск", "кубинка", "куровское", "лесной городок", "лобня", "лосино-петровский",
+    "луховицы", "лыткарино", "люберцы", "можайск", "мытищи", "нахабино", "наро-фоминск",
+    "ногинск", "одинцово", "озеры", "орехово-зуево", "павловский посад", "пересвет",
+    "подольск", "протвино", "пушкино", "пущино", "раменское", "реутов", "руза",
+    "сергиев посад", "серпухов", "солнечногорск", "старая купавна", "ступино", "талдом",
+    "фрязино", "химки", "хотьково", "чехов", "шатура", "шаховская", "щелково",
+    "электрогорск", "электросталь", "электроугли"
+  ];
+  const isMoscowRegionByName = moscowRegionCities.some(city => {
+    const escaped = city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("(^|[^а-я])" + escaped + "([^а-я]|$)", "i").test(normalized);
   });
+  const isMoscowRegion = /московская\s+область|подмосковье|(^|[^а-я])мо([^а-я]|$)/i.test(normalized) || isMoscowRegionByName;
 
-  let discount = 0;
-  const promo = bookPromo.value.trim().toLowerCase();
+  let fee = null;
+  let description = "Стоимость рассчитает менеджер";
+  let feeKnown = false;
 
-  if (promo === "staff" || promo === "сотрудник") {
-    discount = Math.round(discountBase * 0.15);
-  } else if (promo === "babays") {
-    discount = Math.round(discountBase * 0.1);
+  if (!chosenDelivery) description = "Сначала выберите способ доставки";
+  else if (!address) description = "Укажите город и адрес доставки";
+  else if (chosenDelivery === "Курьер" && isMoscow) {
+    fee = 500; feeKnown = true; description = "500 ₽";
+  } else if (chosenDelivery === "Яндекс ПВЗ" && (isMoscow || isMoscowRegion)) {
+    fee = 200; feeKnown = true; description = "200 ₽";
+  } else if (chosenDelivery === "Курьер" && isMoscowRegion) {
+    description = "Стоимость курьерской доставки по Московской области рассчитает менеджер";
   }
-
-  const final = sum - discount;
-
-  const sumLine = document.getElementById("sumLine");
-  const discountLine = document.getElementById("discountLine");
-  const finalPrice = document.getElementById("finalPrice");
-
-  if (discount > 0) {
-    sumLine.style.display = "block";
-    discountLine.style.display = "block";
-    sumLine.innerHTML = `Сумма товаров: <b id="sumPrice" style="color:var(--dark)">${sum} ₽</b>`;
-    const txt = promo.includes("staff") || promo === "сотрудник" 
-      ? `Скидка сотрудника 15%: −${discount} ₽` 
-      : `Скидка BABAYS 10%: −${discount} ₽`;
-    discountLine.innerHTML = txt;
-  } else {
-    sumLine.style.display = "none";
-    discountLine.style.display = "none";
-  }
-
-  finalPrice.textContent = `${final} ₽`;
+  return { fee, feeKnown, description, address };
 }
 
-document.querySelectorAll(".deliveryBtn").forEach(btn=>{
-  btn.onclick=()=>{
-    chosenDelivery = btn.dataset.type;
-    document.querySelectorAll(".deliveryBtn").forEach(b=>b.classList.remove("selected"));
-    btn.classList.add("selected");
-  };
-});
-
-sendOrder.onclick = () => {
+function getOrderTotals() {
   const favs = readFavs();
-  if (!favs.length) return alert("Добавьте товар");
-  if (!bookName.value.trim()) return alert("Введите имя");
-  if (!chosenDelivery) return alert("Выберите доставку");
+  let totalSum = 0, promoBase = 0, actionDiscount = 0;
+  favs.forEach(item => {
+    const price = Number(item.price) || 0;
+    totalSum += price;
+    if (item.originalPrice) actionDiscount += Math.max(0, Number(item.originalPrice) - price);
+    else if (!/^(AromaBox|Набор|Discovery)/i.test(item.name || "")) promoBase += price;
+  });
+  const promo = (bookPromo.value || "").trim().toLowerCase();
+  const promoList = {
+    babays: { percent: 10, text: "Скидка BABAYS 10%" },
+    staff: { percent: 15, text: "Скидка сотрудника 15%" },
+    "сотрудник": { percent: 15, text: "Скидка сотрудника 15%" },
+    black: { percent: 5, text: "Скидка black 5%" },
+    na001: { percent: 10, text: "Скидка 10%" }
+  };
+  const promoDiscount = promoList[promo] ? Math.round(promoBase * promoList[promo].percent / 100) : 0;
+  const delivery = getDeliveryInfo();
+  const goodsTotal = totalSum - promoDiscount;
+  const payable = goodsTotal + (delivery.feeKnown ? delivery.fee : 0);
+  return { favs, totalSum, actionDiscount, promo, promoDiscount, promoText: promoList[promo]?.text || "", delivery, goodsTotal, payable };
+}
 
+function calculateTotal() {
+  const t = getOrderTotals();
+  const sumLine = document.getElementById("sumLine");
+  const discountLine = document.getElementById("discountLine");
+  const finalPriceEl = document.getElementById("finalPrice");
+  sumLine.style.display = "block";
+  sumLine.innerHTML = `Сумма товаров: <b id="sumPrice" style="color:var(--dark)">${t.totalSum} ₽</b>`;
+  const discounts = [];
+  if (t.actionDiscount > 0) discounts.push(`Скидка по акции: <b style="color:#189618">−${t.actionDiscount} ₽</b>`);
+  if (t.promoDiscount > 0) discounts.push(`${t.promoText}: −${t.promoDiscount} ₽`);
+  discountLine.style.display = discounts.length ? "block" : "none";
+  discountLine.innerHTML = discounts.join("<br>");
+  document.getElementById("deliveryInfo").textContent = "Стоимость доставки: " + t.delivery.description;
+  finalPriceEl.textContent = t.delivery.feeKnown ? `${t.payable} ₽` : `${t.goodsTotal} ₽ + доставка по расчёту менеджера`;
+}
+
+function buildOrderMessage() {
+  const t = getOrderTotals();
+  if (!t.favs.length) { alert("Добавьте товар в корзину"); return null; }
+  if (!bookName.value.trim()) { alert("Введите имя"); return null; }
+  if (!chosenDelivery) { alert("Выберите способ доставки"); return null; }
+  if (!t.delivery.address) { alert("Укажите адрес доставки"); return null; }
   const orderId = Math.floor(1000 + Math.random() * 9000);
   const now = new Date();
   const date = now.toLocaleDateString("ru-RU");
   const time = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-
-  let sum = 0;
-  favs.forEach(item => sum += Number(item.price));
-
-  const promo = bookPromo.value.trim().toLowerCase();
-  let discount = 0;
-  let discountText = "";
-
-  const discountBase = favs.reduce((acc, item) => {
-    if (!item.name.startsWith('AromaBox') && !item.name.startsWith('Набор') && !item.name.startsWith('Discovery')) {
-      acc += Number(item.price);
-    }
-    return acc;
-  }, 0);
-
-  if (promo === "staff" || promo === "сотрудник") {
-    discount = Math.round(discountBase * 0.15);
-    discountText = discount > 0 ? `🎟 Скидка сотрудника 15%: −${discount} ₽\n` : "";
-  } else if (promo === "babays") {
-    discount = Math.round(discountBase * 0.1);
-    discountText = discount > 0 ? `🎟 Скидка (BABAYS): −${discount} ₽\n` : "";
-  }
-
-  const final = sum - discount;
-
-  let orderList = '';
-  favs.forEach((f, i) => {
-    orderList += `${i + 1}. ${f.name} (${f.ml}) — ${f.price} ₽\n`;
-    if (f.name.startsWith('AromaBox') && f.aromas && f.aromas.length > 0) {
-      f.aromas.forEach((aroma, j) => {
-        orderList += `  - ${j + 1}. ${aroma}\n`;
-      });
-    }
-  });
-
-  const giftText = "\n🎁 Подарок ";
-
-  let priceText = `💳 Предварительная стоимость: ${final} ₽`;
-
-  if (discount > 0) {
-    priceText = `💰 Сумма: ${sum} ₽\n${discountText}\n${priceText}`;
-  }
-
-  const text = encodeURIComponent(
-` БРОНЬ ЗАКАЗА №${orderId}
-  Babays Perfume  ${date} • ${time}
-
-🛍 Состав заказа:
-${orderList}${giftText}
-
-━━━━━━━━━━━━━━
-${priceText}
-━━━━━━━━━━━━━━
-
-👤 Имя: ${bookName.value}
-🚚 Доставка: ${chosenDelivery}`
-  );
-
-  // === НОВОЕ: СОХРАНЕНИЕ ЗАКАЗА ===
+  const orderList = t.favs.map((f, i) => {
+    let vol = f.ml || "—";
+    if (/^\d+$/.test(String(vol))) vol += " мл";
+    let line = `${i + 1}. ${f.name} (${vol}${f.preorder === true ? " предзаказ" : ""}) — ${f.price} ₽`;
+    if (f.aromas?.length) line += "\n" + f.aromas.map((a,j) => `   - ${j+1}. ${a}`).join("\n");
+    return line;
+  }).join("\n");
+  const deliveryLine = t.delivery.feeKnown ? `Доставка: ${t.delivery.fee} ₽` : `Доставка: ${t.delivery.description}`;
+  const totalLine = t.delivery.feeKnown ? `ИТОГО: ${t.payable} ₽` : `Товары после скидки: ${t.goodsTotal} ₽\nИТОГО с доставкой: уточнит менеджер`;
+  const message = `БРОНЬ ЗАКАЗА №${orderId}\nBabays Perfume • ${date} • ${time}\n\nСостав заказа:\n${orderList}\n\nСумма товаров: ${t.totalSum} ₽\nСкидка: ${t.promoDiscount} ₽\n${deliveryLine}\n${totalLine}\n\nИмя: ${bookName.value.trim()}\nСпособ доставки: ${chosenDelivery}\nАдрес: ${t.delivery.address}`;
   const order = {
-    orderId: orderId,
-    date: date,
-    time: time,
-    items: favs.map(item => ({
-      name: item.name,
-      img: item.img,
-      ml: item.ml,
-      price: item.price,
-      aromas: item.aromas || []
-    })),
-    total: sum,
-    discount: discount,
-    final: final,
-    name: bookName.value.trim(),
-    delivery: chosenDelivery,
-    promo: promo || null
+    orderId, date, time,
+    items: t.favs.map(item => ({ name:item.name, img:item.img, ml:item.ml, price:item.price, aromas:item.aromas || [] })),
+    total: t.totalSum, discount: t.promoDiscount,
+    final: t.delivery.feeKnown ? t.payable : null,
+    goodsTotal: t.goodsTotal, name: bookName.value.trim(),
+    delivery: chosenDelivery, address: t.delivery.address,
+    deliveryFee: t.delivery.feeKnown ? t.delivery.fee : null,
+    deliveryFeeKnown: t.delivery.feeKnown,
+    deliveryDescription: t.delivery.description,
+    promo: t.promo || null
   };
-
-  let orders = readOrders();
+  const orders = readOrders();
   orders.push(order);
   writeOrders(orders);
-  // === КОНЕЦ НОВОГО ===
+  return message;
+}
 
-  window.location.href = `https://t.me/babaysperfume1?text=${text}`;
+const TELEGRAM_MANAGER = "https://t.me/babaysperfume1";
+// Персональная ссылка менеджера MAX.
+const MAX_MANAGER_URL = "https://max.ru/u/f9LHodD0cOJqSPekB6ZLzrnk4q9fkWUrV7dlMVgKplEc0lq40fy0up08YZE";
 
+function finishOrder() {
   localStorage.removeItem(LS_KEY);
   updateFavCount();
-  renderFavs(); 
+  renderFavs();
   bookBack.style.display = "none";
-  bookPromo.value = '';  // очистка промокода
+  bookPromo.value = "";
+}
+
+document.getElementById("sendTelegram").onclick = () => {
+  const message = buildOrderMessage();
+  if (!message) return;
+  window.open(TELEGRAM_MANAGER + "?text=" + encodeURIComponent(message), "_blank", "noopener");
+  finishOrder();
+};
+
+document.getElementById("sendMax").onclick = async () => {
+  const message = buildOrderMessage();
+  if (!message) return;
+  try {
+    await navigator.clipboard.writeText(message);
+    if (MAX_MANAGER_URL) window.open(MAX_MANAGER_URL, "_blank", "noopener");
+    else alert("Текст заказа скопирован. Вставьте его в открывшийся чат MAX, если приложение не подставило сообщение автоматически.");
+    finishOrder();
+  } catch (e) {
+    alert("Не удалось автоматически скопировать текст. Разрешите копирование в браузере или отправьте заказ через Telegram.");
+  }
 };
 
 function goToPage(pageId, filterValue = 'all') {
@@ -2618,13 +3334,12 @@ navItems.forEach(item => {
       favBack.style.display="flex";
     } else if (pageId === "support") {
       supportBack.style.display="flex";
-    } else if (pageId === "orders") {
-      // Вот это и было нужно — теперь точно работает
-      renderOrders();
-      document.getElementById("ordersBack").style.display = "flex";
-    } else {
-      goToPage(pageId);
-    }
+  } else if (pageId === "orders") {
+  renderOrders();
+  document.getElementById("ordersBack").style.display = "flex";
+} else {
+  goToPage(pageId);
+}
   };
 });
 
@@ -2637,8 +3352,13 @@ document.querySelectorAll('.view-all-btn').forEach(btn => {
 });
 
 openTelegram.onclick = () => {
-    supportBack.style.display="none"; 
-    window.open("https://t.me/babaysperfume1", '_blank');
+  window.open(TELEGRAM_MANAGER, "_blank", "noopener");
+};
+document.getElementById("openMaxSupport").onclick = async () => {
+  const message = "Здравствуйте! Помогите, пожалуйста, подобрать аромат. Хочу получить консультацию.";
+  try { await navigator.clipboard.writeText(message); } catch (e) {}
+  if (MAX_MANAGER_URL) window.open(MAX_MANAGER_URL, "_blank", "noopener");
+  else alert("Сообщение для менеджера скопировано. Вставьте его в открывшийся чат MAX.");
 };
 
 searchInput.oninput = e => {searchQuery = e.target.value; renderCatalog();}
@@ -2655,7 +3375,41 @@ addFavBtn.onclick = () => {
   modalBack.style.display = "none";
 };
 
-openBooking.onclick=()=>{if(!readFavs().length) return alert("Добавьте товар"); favBack.style.display="none"; bookBack.style.display="flex"; renderFavs(); calculateTotal();}
+// ==================== ОФОРМЛЕНИЕ ЗАКАЗА ====================
+openBooking.onclick = () => {
+  if (!readFavs().length) return alert("Добавьте товар");
+  favBack.style.display = "none";
+  bookBack.style.display = "flex";
+  renderFavs();
+  chosenDelivery = null;
+  document.querySelectorAll(".deliveryBtn").forEach(btn => btn.classList.remove("selected"));
+  document.getElementById("deliveryAddress").value = "";
+  calculateTotal();
+  initDeliveryButtons();
+};
+
+// === ФУНКЦИЯ ДЛЯ РАБОТЫ КНОПОК ДОСТАВКИ ===
+function initDeliveryButtons() {
+  const deliveryBtns = document.querySelectorAll('.deliveryBtn');
+
+  deliveryBtns.forEach(btn => {
+    btn.onclick = () => {
+      deliveryBtns.forEach(b =>
+        b.classList.remove('selected')
+      );
+
+      btn.classList.add('selected');
+      chosenDelivery = btn.dataset.type;
+
+      calculateTotal();
+    };
+  });
+}
+
+document.getElementById("deliveryAddress").addEventListener(
+  "input",
+  calculateTotal
+);
 
 function makeModalClosable(back,btn){
   btn.onclick=()=>back.style.display="none";
@@ -2669,7 +3423,7 @@ makeModalClosable(document.getElementById("aromaBoxBack"), document.getElementBy
 makeModalClosable(document.getElementById("ordersBack"), document.getElementById("closeOrders"));
 
 const sliderImages = [
-    "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/4989946337f277889bcb267a96ae34d275dea4e6/images/catalog/photo_2026-01-26_13-12-55.jpg",
+    "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/e6b426090ffb016b071787cb2c123ee3d6f67a42/images/catalog/%D0%AD%D0%BB%D0%B5%D0%B3%D0%B0%D0%BD%D1%82%D0%BD%D0%B0%D1%8F%20%D1%83%D0%BF%D0%B0%D0%BA%D0%BE%D0%B2%D0%BA%D0%B0%20Babays%20Perfume.png",
     "https://i.imgur.com/qCpLDJi.jpeg",
     "https://i.imgur.com/YK9EegY.jpeg",
 ];
@@ -2812,116 +3566,171 @@ scrollToTopBtn.onclick = () => {
     catalogPage.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
-const urlParams = new URLSearchParams(window.location.search);
-const productSlug = urlParams.get('product');
 
-if (productSlug) {
-  const foundItem = catalog.find(item => item.slug === productSlug);
-  if (foundItem) openModal(foundItem);
-}
 
 function writeOrders(orders) {
   localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
 }
 
-function renderOrders() {
-  const orders = readOrders().reverse();
-  const ordersList = document.getElementById("ordersList");
-  ordersList.innerHTML = "";
+function addToFavFromHistory(item, skipNotification = false) {
+  const favs = readFavs();
 
-  if (!orders.length) {
-    ordersList.innerHTML = `<div style="text-align:center; color:#888; padding:20px 0;">История заказов пуста.</div>`;
-    return;
+  const currentItem = catalog.find(c => c.name === item.name);
+  
+  let finalPrice = item.price || 550;
+  let originalPrice = null;
+  let discountLabel = null;
+
+  if (currentItem) {
+    const mlNum = parseInt(item.mlFixed || item.ml || "7") || 7;
+    
+    // Берём базовую цену из каталога
+    let basePrice = currentItem.prices?.[mlNum] 
+      ? (Array.isArray(currentItem.prices[mlNum]) ? currentItem.prices[mlNum][0] : currentItem.prices[mlNum])
+      : currentItem.priceCategory || 550;
+
+    if (typeof basePrice === "number") {
+      if (currentItem.weekDiscount && currentItem.weekDiscount > 0) {
+        finalPrice = Math.round(basePrice * (1 - currentItem.weekDiscount / 100));
+        originalPrice = basePrice;
+        discountLabel = currentItem.discountLabel || `−${currentItem.weekDiscount}%`;
+      } else {
+        finalPrice = basePrice;
+      }
+    }
   }
 
-  orders.forEach((order, index) => {
-    const div = document.createElement("div");
-    div.className = "order-item";
-    div.innerHTML = `
-      <div style="font-weight:600; font-size:15px; color:var(--dark);">Заказ №${order.orderId}</div>
-      <div style="font-size:13px;color:#666">${order.date} • ${order.time}</div>
-      <div class="buttons">
-        <button class="view-order" data-index="${index}" style="flex:1;padding:8px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;">Просмотреть</button>
-      </div>
-    `;
-    ordersList.appendChild(div);
-  });
-
-  document.querySelectorAll(".view-order").forEach(btn => {
-    btn.onclick = () => {
-      const order = orders[btn.dataset.index];
-      renderOrderDetails(order);
-      document.getElementById("orderDetailsBack").style.display = "flex";
-    };
-  });
-}
-
-function addToFavFromHistory(item) {
-  const favs = readFavs();
-  
-  // Берём фиксированный объём или дефолт 7 мл
-  let ml = item.mlFixed || item.ml || '7 мл';
-  let price = item.prices?.fixed || item.prices?.[7] || item.price || 0;
+  const ml = item.mlFixed || item.ml || "7 мл";
 
   const newItem = {
-    id: item.id,
     name: item.name,
     img: item.img,
     ml: ml,
-    price: price,
+    price: finalPrice,
+    originalPrice: originalPrice,
+    discountLabel: discountLabel,
     aromas: item.aromas || null
   };
+
   favs.push(newItem);
   writeFavs(favs);
 
-  // Новое сообщение после добавления
-  alert('Товар добавлен в набор!');
+  if (!skipNotification) {
+    showAddedNotification(item.name);
+  }
 }
+// Уведомление при добавлении товара(ов) в корзину
+function showAddedNotification(name = null) {
+  const notif = document.createElement('div');
+  notif.style.cssText = `
+    position: fixed; 
+    top: 90px; 
+    left: 50%; 
+    transform: translateX(-50%);
+    background: #b3873a; 
+    color: white; 
+    padding: 16px 24px; 
+    border-radius: 14px;
+    font-size: 16px; 
+    font-weight: 600; 
+    box-shadow: 0 8px 25px rgba(179,135,58,0.4);
+    z-index: 10000; 
+    text-align: center; 
+    min-width: 260px;
+    opacity: 0;
+    transition: all 0.4s ease;
+  `;
 
+  notif.textContent = name 
+    ? `${name} добавлен в корзину ✓` 
+    : `Товары добавлены в корзину ✓`;
+
+  document.body.appendChild(notif);
+
+  // Появление
+  setTimeout(() => notif.style.opacity = '1', 10);
+
+  // Исчезновение
+  setTimeout(() => {
+    notif.style.opacity = '0';
+    notif.style.transform = 'translateX(-50%) translateY(-15px)';
+    setTimeout(() => notif.remove(), 500);
+  }, 2200);
+}
 function renderOrderDetails(order) {
   document.getElementById("orderDetailsId").textContent = order.orderId;
+  
   const content = document.getElementById("orderDetailsContent");
   content.innerHTML = '';
 
   order.items.forEach((item, i) => {
     const div = document.createElement("div");
     div.className = "fav-item";
+    
     div.innerHTML = `
-      <img src="${item.img}">
+      <img src="${item.img}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;">
       <div style="flex-grow:1;">
         <div style="font-weight:600; font-size:15px; color:var(--dark);">${item.name}</div>
         <div style="font-size:13px;color:#666">
-          ${item.ml} — ${item.price} ₽
+          ${item.ml || '7 мл'} — 
+          ${item.originalPrice ? `<s style="color:#999;margin-right:6px;">${item.originalPrice} ₽</s>` : ''} 
+          <b style="color:var(--accent)">${item.price} ₽</b>
+          ${item.discountLabel ? `<span style="color:#e74c3c;font-size:12px;font-weight:600;margin-left:8px;">${item.discountLabel}</span>` : ''}
         </div>
       </div>
-      <button class="add-to-fav" data-i="${i}" style="padding:6px 12px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">Добавить</button>
+      <button class="add-single-item" data-index="${i}" 
+        style="padding:8px 16px; background:var(--accent); color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:13px; white-space:nowrap;">
+        Добавить
+      </button>
     `;
     content.appendChild(div);
   });
 
-  document.getElementById("addAllToFav").onclick = () => {
+  // === Кнопка "Добавить весь заказ" ===
+  const addAllBtn = document.createElement("button");
+  addAllBtn.style = "width:100%; margin:20px 0 12px 0; padding:14px; background:var(--accent); color:#fff; border:none; border-radius:10px; font-weight:600; cursor:pointer;";
+  addAllBtn.textContent = "Добавить весь заказ в корзину";
+  content.appendChild(addAllBtn);
+
+  addAllBtn.onclick = () => {
+    const count = order.items.length;
+    if (count === 0) return alert('Нет товаров для добавления');
+
     order.items.forEach(item => addToFavFromHistory(item));
+
+    const message = count === 1 
+      ? `${order.items[0].name} добавлен в корзину ✓` 
+      : `Заказ №${order.orderId} добавлен (${count} товаров) ✓`;
+
+    showAddedNotification(message);
     document.getElementById("orderDetailsBack").style.display = "none";
+    renderFavs();
   };
 
-  document.querySelectorAll(".add-to-fav").forEach(btn => {
+  // === Добавление отдельного товара ===
+  document.querySelectorAll('.add-single-item').forEach(btn => {
     btn.onclick = () => {
-      const item = order.items[btn.dataset.i];
-      addToFavFromHistory(item);
+      const index = parseInt(btn.dataset.index);
+      const item = order.items[index];
+      
+      if (item) {
+        addToFavFromHistory(item);
+        showAddedNotification(`${item.name} добавлен в корзину ✓`);
+      }
     };
   });
 
-  // Новая кнопка удаления отдельного заказа
+  // Кнопка удаления заказа
   const deleteBtn = document.createElement('button');
   deleteBtn.textContent = 'Удалить этот заказ';
-  deleteBtn.style = "width:100%;margin-top:20px;padding:12px;background:#ff4d4d;color:#fff;border:none;border-radius:10px;cursor:pointer;";
+  deleteBtn.style = "width:100%;padding:12px;background:#ff4d4d;color:#fff;border:none;border-radius:10px;cursor:pointer;margin-top:10px;";
   deleteBtn.onclick = () => {
     if (confirm(`Удалить заказ №${order.orderId}?`)) {
       let orders = readOrders();
       orders = orders.filter(o => o.orderId !== order.orderId);
       writeOrders(orders);
       document.getElementById("orderDetailsBack").style.display = "none";
-      renderOrders(); // Обновляем список
+      renderOrders();
     }
   };
   content.appendChild(deleteBtn);
@@ -2942,10 +3751,10 @@ let selectedAromas = [];
 let boxPrice = 0;
 
 const formats = {
-  standard: { name: 'Стандарт', price: 1490, composition: { 550: 3, 800: 0 } },
-  mix: { name: 'Микс', price: 1790, composition: { 550: 2, 800: 1 } },
-  hit: { name: 'Хит продаж', price: 1990, composition: { 550: 1, 800: 2 } },
-  premium: { name: 'Премиум', price: 2190, composition: { 550: 0, 800: 3 } }
+  standard: { name: 'Стандарт', price: 1640, composition: { 605: 3, 880: 0 } },
+  mix: { name: 'Микс', price: 1970, composition: { 605: 2, 880: 1 } },
+  hit: { name: 'Хит продаж', price: 2190, composition: { 605: 1, 880: 2 } },
+  premium: { name: 'Премиум', price: 2410, composition: { 605: 0, 880: 3 } }
 };
 
 function updateProgress() {
@@ -2966,11 +3775,11 @@ function updateHints() {
   if (!selectedFormat) return;
 
   const comp = formats[selectedFormat].composition;
-  const lowCount = selectedAromas.filter(a => a.priceCategory === 550).length;
-  const highCount = selectedAromas.filter(a => a.priceCategory === 800).length;
+const lowCount = selectedAromas.filter(a => a.priceCategory === 605).length;
+const highCount = selectedAromas.filter(a => a.priceCategory === 880).length;
 
-  const neededLow = comp[550] - lowCount;
-  const neededHigh = comp[800] - highCount;
+const neededLow = comp[605] - lowCount;
+const neededHigh = comp[880] - highCount;
 
   let hintText = '';
 
@@ -3032,28 +3841,31 @@ function renderAromaGrid() {
   if (!selectedFormat) return;
 
   const comp = formats[selectedFormat].composition;
-  const lowCount = selectedAromas.filter(a => a.priceCategory === 550).length;
-  const highCount = selectedAromas.filter(a => a.priceCategory === 800).length;
-  const show550 = lowCount < comp[550];
-  const show800 = highCount < comp[800];
+const lowCount = selectedAromas.filter(a => a.priceCategory === 605).length;
+const highCount = selectedAromas.filter(a => a.priceCategory === 880).length;
+  const show550 = lowCount < comp[605];
+  const show800 = highCount < comp[880];
 
-  catalog.filter(item => !item.nabory && !item.isConstructor && item.prices && item.prices[7] &&
-    ((item.priceCategory === 550 && show550) || (item.priceCategory === 800 && show800))
+  // Фильтруем ароматы: исключаем те, у которых есть weekDiscount
+  catalog.filter(item => 
+    !item.nabory && 
+    !item.isConstructor && 
+    item.prices && 
+    item.prices[7] &&
+    !item.weekDiscount &&                    // ←←← главное изменение
+!item.outOfStock &&
+    ((item.priceCategory === 605 && show550) || (item.priceCategory === 880 && show800))
   ).forEach(item => {
     const card = document.createElement('div');
     card.className = 'aroma-card';
 
-    // Определяем тип бейджа
-    const isPremium = item.priceCategory === 800;
+    const isPremium = item.priceCategory === 880;
     const badgeText = isPremium ? 'PREMIUM' : 'CLASSIC';
-    const badgeBg = isPremium ? '#1a1a1a' : 'var(--accent)'; // тёмный для премиум, золотой для классик
-    const badgeColor = isPremium ? '#ffffff' : '#ffffff'; // белый текст в обоих случаях
+    const badgeBg = isPremium ? '#1a1a1a' : 'var(--accent)';
 
     card.innerHTML = `
       <div style="position: relative;">
         <img src="${item.img}" alt="${item.name}" style="width:100%; height:140px; object-fit:cover; border-radius:12px 12px 0 0;">
-        
-        <!-- Бейдж -->
         <div style="
           position: absolute;
           top: 8px;
@@ -3062,7 +3874,7 @@ function renderAromaGrid() {
           border-radius: 6px;
           font-size: 10px;
           font-weight: 800;
-          color: ${badgeColor};
+          color: #ffffff;
           text-transform: uppercase;
           letter-spacing: 0.6px;
           background: ${badgeBg};
@@ -3074,9 +3886,6 @@ function renderAromaGrid() {
       </div>
       <div style="padding: 12px;">
         <div class="name" style="font-size:14px; font-weight:600; margin-bottom:4px;">${item.name}</div>
-        <div style="font-size:12px; color:var(--muted);">
-         
-        </div>
       </div>
     `;
 
@@ -3085,28 +3894,33 @@ function renderAromaGrid() {
     aromaGrid.appendChild(card);
   });
 
-  // Сброс поиска после перерисовки (правильное место)
+  // Сброс поиска
   if (aromaSearch) {
     aromaSearch.value = '';
     const cards = document.querySelectorAll('#aromaGrid .aroma-card');
     cards.forEach(card => card.style.display = '');
   }
 }
-
 function addAromaToBox(item) {
-  if (selectedAromas.length >= 3) return alert('Максимум 3 аромата!');
+  if (item.outOfStock) {
+    alert("Этот аромат не в наличии и не может быть добавлен в AromaBox.");
+    return;
+  }
+  if (selectedAromas.length >= 3) {
+    alert('Максимум 3 аромата!');
+    return;
+  }
+
   const comp = formats[selectedFormat].composition;
   const category = item.priceCategory;
   const currentCount = selectedAromas.filter(a => a.priceCategory === category).length;
-  if (currentCount >= comp[category]) return alert(`Максимум ${comp[category]} ароматов по ${category} ₽!`);
-  selectedAromas.push(item);
-  renderSelectedSlots();
-  updateHints();
-  renderAromaGrid();
-}
 
-function removeAroma(index) {
-  selectedAromas.splice(index, 1);
+  if (currentCount >= comp[category]) {
+    alert(`Максимум ${comp[category]} ароматов по ${category} ₽!`);
+    return;
+  }
+
+  selectedAromas.push(item);
   renderSelectedSlots();
   updateHints();
   renderAromaGrid();
@@ -3208,23 +4022,7 @@ startAutoplay();
 renderHomeSections();
 renderCatalog();
 // ЕДИНСТВЕННОЕ ИСПРАВЛЕНИЕ — ВКЛАДКА ЗАКАЗЫ
-navItems.forEach(item => {
-  item.onclick = () => {
-    const pageId = item.dataset.page;
 
-    if(pageId === "fav"){
-      renderFavs(); 
-      favBack.style.display="flex";
-    } else if (pageId === "support") {
-      supportBack.style.display="flex";
-    } else if (pageId === "orders") {
-      renderOrders();
-      document.getElementById("ordersBack").style.display = "flex";
-    } else {
-      goToPage(pageId);
-    }
-  };
-});
 document.getElementById('closeOrderDetails').onclick = () => {
   document.getElementById('orderDetailsBack').style.display = 'none';
 };
@@ -3241,9 +4039,49 @@ if (aromaSearch) {
       card.style.display = name.includes(query) ? '' : 'none';
     });
   });
-}
+}// ────────────────────────────────────────────────
+// DEEP LINK — ставим САМЫМ ПОСЛЕДНИМ в скрипте
+// ────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const productSlug = urlParams.get('product');
+
+  if (productSlug) {
+    console.log("[DeepLink] Получен slug из URL:", productSlug);
+
+    // Нормализуем slug для поиска (заменяем все виды тире на обычный -)
+    const normalizedSlug = productSlug
+      .toLowerCase()
+      .replace(/[\u2014\u2013\u2212—–−]/g, '-')   // все длинные/средние тире → обычный дефис
+      .replace(/[^a-z0-9-]/g, '');                // убираем всё лишнее
+
+    console.log("[DeepLink] Нормализованный slug для поиска:", normalizedSlug);
+
+    const foundItem = catalog.find(item => {
+      if (!item.slug) return false;
+      const itemNormalized = item.slug.toLowerCase().replace(/[\u2014\u2013\u2212—–−]/g, '-');
+      return itemNormalized === normalizedSlug;
+    });
+
+    if (foundItem) {
+      console.log("[DeepLink] Товар найден:", foundItem.name);
+      openModal(foundItem);
+    } else {
+      console.warn("[DeepLink] Товар НЕ найден по slug:", productSlug);
+      console.log("[DeepLink] Доступные slugs в каталоге:", catalog.map(i => i.slug).filter(Boolean));
+    }
+  }
+});
+// Кнопка очистки корзины
+document.getElementById('clearCartBtn').onclick = () => {
+  if (confirm('Очистить всю корзину?')) {
+    writeFavs([]);
+    renderFavs();
+  }
+};
 </script>
 
 </body>
 </html>
+
 
