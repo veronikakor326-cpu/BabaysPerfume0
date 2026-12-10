@@ -118,12 +118,15 @@ header.appbar {
 .modal-back { position: fixed; inset: 0; overflow: hidden; }
 .modal > div[style*="border-bottom"] { position: sticky; top: 0; z-index: 5; background: var(--card); }
 .send-order-buttons {
-  position: sticky; bottom: 0; z-index: 6;
-  background: var(--card); padding: 10px 0 4px;
-  box-shadow: 0 -8px 18px rgba(0,0,0,.06);
+  position: static;
+  z-index: auto;
+  background: var(--card);
+  padding: 10px 0 4px;
+  box-shadow: none;
+  flex-shrink: 0;
 }
 #closeBooking {
-  position: sticky; bottom: 0; z-index: 7;
+  position: static; z-index: auto;
   flex-shrink: 0; background: var(--bg) !important;
   box-shadow: 0 -8px 18px rgba(0,0,0,.04);
 }
@@ -3276,11 +3279,12 @@ function buildOrderMessage() {
   else deliveryLine = `🚚 Доставка: ${chosenDelivery}`;
   const totalLine = `💳 Предварительная стоимость без учета доставки: ${t.goodsTotal} ₽`;
   const addressLine = chosenDelivery === "Самовывоз" ? `📍 Адрес самовывоза: ${t.delivery.address}` : `📍 Адрес: ${t.delivery.address}`;
-  const message = `БРОНЬ ЗАКАЗА №${orderId}\n  Babays Perfume  ${date} • ${time}\n\n🛍 Состав заказа:\n${orderList}\n\n${giftLine}━━━━━━━━━━━━━━\n💰 Сумма: ${t.totalSum} ₽\n${promoLine}${t.actionDiscount > 0 ? `🏷 Скидка по акции: −${t.actionDiscount} ₽\n` : ""}━━━━━━━━━━━━━━\n${totalLine}\n━━━━━━━━━━━━━━\n\n👤 Имя: ${bookName.value.trim()}\n${deliveryLine}\n${addressLine}`;
+  const fullOrderSum = t.delivery.feeKnown ? t.payable : t.goodsTotal;
+  const message = `БРОНЬ ЗАКАЗА №${orderId}\n  Babays Perfume  ${date} • ${time}\n\n🛍 Состав заказа:\n${orderList}\n\n${giftLine}━━━━━━━━━━━━━━\n💰 Сумма: ${fullOrderSum}₽\n${promoLine}${t.actionDiscount > 0 ? `🏷 Скидка по акции: −${t.actionDiscount} ₽\n` : ""}━━━━━━━━━━━━━━\n${totalLine}\n━━━━━━━━━━━━━━\n\n👤 Имя: ${bookName.value.trim()}\n${deliveryLine}\n${addressLine}`;
   const order = {
     orderId, date, time,
     items: t.favs.map(item => ({ name:item.name, img:item.img, ml:item.ml, price:item.price, aromas:item.aromas || [] })),
-    total: t.totalSum, discount: t.promoDiscount,
+    total: t.totalSum, totalWithDelivery: t.delivery.feeKnown ? t.payable : null, discount: t.promoDiscount,
     final: t.delivery.feeKnown ? t.payable : null,
     goodsTotal: t.goodsTotal, name: bookName.value.trim(),
     delivery: chosenDelivery, address: t.delivery.address,
@@ -3339,22 +3343,13 @@ async function copyTextForManager(message) {
 document.getElementById("sendMax").onclick = async () => {
   const message = buildOrderMessage();
   if (!message) return;
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: "Заказ Babays Perfume", text: message });
-      finishOrder();
-      return;
-    } catch (error) {
-      if (error && error.name === "AbortError") return;
-    }
-  }
   const copied = await copyTextForManager(message);
   const maxWindow = window.open(MAX_MANAGER_URL, "_blank");
   if (copied) {
     finishOrder();
     alert("Текст заказа скопирован. В MAX вставьте его в чат с менеджером и нажмите «Отправить».");
   } else {
-    alert("Не удалось автоматически передать текст. Попробуйте отправить заказ через Telegram.");
+    alert("Не удалось скопировать текст. Попробуйте ещё раз или отправьте заказ через Telegram.");
   }
   if (!maxWindow) alert("Браузер заблокировал открытие MAX. Разрешите всплывающие окна для сайта.");
 };
@@ -3424,10 +3419,6 @@ openTelegram.onclick = () => {
 };
 document.getElementById("openMaxSupport").onclick = async () => {
   const message = "Здравствуйте! Помогите, пожалуйста, подобрать аромат. Хочу получить консультацию.";
-  if (navigator.share) {
-    try { await navigator.share({ title: "Подбор аромата Babays Perfume", text: message }); return; }
-    catch (error) { if (error && error.name === "AbortError") return; }
-  }
   const copied = await copyTextForManager(message);
   const maxWindow = window.open(MAX_MANAGER_URL, "_blank");
   if (copied) alert("Сообщение скопировано. В MAX вставьте его в чат с менеджером и отправьте.");
