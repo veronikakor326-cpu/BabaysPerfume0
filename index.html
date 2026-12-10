@@ -433,6 +433,44 @@ header.appbar {
   font-size: 14px;
   color: var(--accent);
 }
+
+/* Мобильное окно товара: прокрутка описания отдельно, действия всегда видны */
+#modalCard {
+  display: flex;
+  flex-direction: column;
+  height: min(90dvh, 850px);
+  max-height: 90dvh;
+  overflow: hidden;
+  position: relative;
+}
+#modalCard .modal-photo {
+  width: 100%;
+  min-height: 210px;
+  height: 28vh;
+  max-height: 300px;
+  flex: 0 0 auto;
+}
+#productModalBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#modalCard .product-modal-footer {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 30;
+  padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+  background: var(--card);
+  box-shadow: 0 -5px 16px rgba(0,0,0,.08);
+}
+#modalCard .product-modal-footer button { min-height: 48px; }
+#modalCard .share-btn-header { z-index: 35; }
+@media (max-width: 600px) {
+  #modalCard { height: 90dvh; max-height: 90dvh; }
+  #modalCard .modal-photo { min-height: 190px; height: 25vh; }
+  #productModalBody { padding-bottom: 18px; }
+}
 </style>
 </head>
 <body>
@@ -529,52 +567,31 @@ header.appbar {
 <!-- Модальное окно товара -->
 <div class="modal-back" id="modalBack">
   <div class="modal" id="modalCard">
-    <div style="position:relative; display:flex; flex-wrap:wrap">
-      <div class="share-btn-header" id="shareBtnHeader" title="Поделиться">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M12 16V3"/>
-          <path d="M8 7l4-4 4 4"/>
-          <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/>
-        </svg>
+    <div class="share-btn-header" id="shareBtnHeader" title="Поделиться">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 16V3"/><path d="M8 7l4-4 4 4"/><path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/>
+      </svg>
+    </div>
+    <div class="modal-photo" id="modalPhoto"></div>
+    <div class="modal-body" id="productModalBody">
+      <h2 class="name" id="modalName" style="margin:0 0 6px 60px;font-family:'Playfair Display'"></h2>
+      <div class="meta" id="modalGender" style="margin-bottom:10px;color:#777; margin-left:60px;"></div>
+      <div class="notes" id="modalNotes" style="font-size:14px;color:#555;line-height:1.4; margin-left:60px;"></div>
+      <div id="mlChoice" style="margin-top:18px;display:block">
+        <div id="priceBlock" style="margin-top:10px;font-size:20px;font-weight:700;color:var(--accent)">Выберите объём</div>
+        <div style="margin-bottom:8px;color:#888;font-size:13px;margin-top:8px;">Доступный объём:</div>
+        <div class="ml-choose" id="mlOptions" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="ml">7</button><button class="ml">15</button><button class="ml">30</button><button class="ml">50</button><button class="ml">100</button>
+        </div>
       </div>
-
-      <div class="modal-photo" id="modalPhoto"></div>
-      <div class="modal-body" style="flex:1">
-        <h2 class="name" id="modalName" style="margin:0 0 6px 60px;font-family:'Playfair Display'"></h2>
-        <div class="meta" id="modalGender" style="margin-bottom:10px;color:#777; margin-left:60px;"></div>
-        <div class="notes" id="modalNotes" style="font-size:14px;color:#555;line-height:1.4; margin-left:60px;"></div>
-
-        <div id="mlChoice" style="margin-top:18px;display:block">
-          <div id="priceBlock" style="margin-top:10px;font-size:20px;font-weight:700;color:var(--accent)">
-            Выберите объём
-          </div>
-          <div style="margin-bottom:8px;color:#888;font-size:13px;margin-top:8px;">Доступный объём:</div>
-          <div class="ml-choose" id="mlOptions" style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="ml">7</button>
-            <button class="ml">15</button>
-            <button class="ml">30</button>
-            <button class="ml">50</button>
-            <button class="ml">100</button>
-          </div>
-        </div>
-
-        <div id="qualityBlock" style="margin-top:16px; display:none;">
-          <div style="font-size:13px;color:#888;margin-bottom:6px;">
-            Цена зависит от линейки и концентрации парфюмерных масел:
-          </div>
-          <div id="qualityOptions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-        </div>
-
-        <div style="margin-top:24px;">
-          <button id="addFavBtn" style="width:100%; padding:14px; border:0; cursor:pointer; border-radius:10px; font-weight:600; background:var(--dark); color:#fff;">
-            Добавить в набор
-          </button>
-        </div>
-
-        <button id="closeModal" style="margin-top:12px; width:100%; padding:12px; background:#eee; border:0; border-radius:10px; cursor:pointer; font-weight:600;">
-          Закрыть
-        </button>
+      <div id="qualityBlock" style="margin-top:16px; display:none;">
+        <div style="font-size:13px;color:#888;margin-bottom:6px;">Цена зависит от линейки и концентрации парфюмерных масел:</div>
+        <div id="qualityOptions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
       </div>
+    </div>
+    <div class="modal-footer product-modal-footer">
+      <button id="addFavBtn" style="width:100%; padding:14px; border:0; cursor:pointer; border-radius:10px; font-weight:600; background:var(--dark); color:#fff;">Добавить в набор</button>
+      <button id="closeModal" style="margin-top:10px; width:100%; padding:12px; background:#eee; border:0; border-radius:10px; cursor:pointer; font-weight:600;">Закрыть</button>
     </div>
   </div>
 </div>
@@ -3433,11 +3450,13 @@ filterSelect.onchange = () => {
   renderCatalog();
 };
 
+let addFavClickLocked = false;
 addFavBtn.onclick = () => {
-  if(currentItem){
-    addToFav(currentItem);
-  }
+  if (addFavClickLocked) return;
+  addFavClickLocked = true;
+  if (currentItem) addToFav(currentItem);
   modalBack.style.display = "none";
+  setTimeout(() => { addFavClickLocked = false; }, 700);
 };
 
 // ==================== ОФОРМЛЕНИЕ ЗАКАЗА ====================
@@ -3698,42 +3717,42 @@ function addToFavFromHistory(item, skipNotification = false) {
   }
 }
 // Уведомление при добавлении товара(ов) в корзину
+let addedToastTimer = null;
+let lastAddedToastText = "";
+let lastAddedToastAt = 0;
 function showAddedNotification(name = null) {
-  const notif = document.createElement('div');
-  notif.style.cssText = `
-    position: fixed; 
-    top: 90px; 
-    left: 50%; 
-    transform: translateX(-50%);
-    background: #b3873a; 
-    color: white; 
-    padding: 16px 24px; 
-    border-radius: 14px;
-    font-size: 16px; 
-    font-weight: 600; 
-    box-shadow: 0 8px 25px rgba(179,135,58,0.4);
-    z-index: 10000; 
-    text-align: center; 
-    min-width: 260px;
-    opacity: 0;
-    transition: all 0.4s ease;
-  `;
+  const message = name
+    ? (String(name).includes("добавлен") || String(name).includes("добавлены")
+        ? String(name) : `${name} добавлен в корзину ✓`)
+    : "Товары добавлены в корзину ✓";
 
-  notif.textContent = name 
-    ? `${name} добавлен в корзину ✓` 
-    : `Товары добавлены в корзину ✓`;
+  const now = Date.now();
+  // Защита от повторного срабатывания одного и того же нажатия на мобильных устройствах.
+  if (message === lastAddedToastText && now - lastAddedToastAt < 1200) return;
+  lastAddedToastText = message;
+  lastAddedToastAt = now;
 
-  document.body.appendChild(notif);
-
-  // Появление
-  setTimeout(() => notif.style.opacity = '1', 10);
-
-  // Исчезновение
-  setTimeout(() => {
-    notif.style.opacity = '0';
-    notif.style.transform = 'translateX(-50%) translateY(-15px)';
-    setTimeout(() => notif.remove(), 500);
-  }, 2200);
+  let notif = document.getElementById("addedToCartToast");
+  if (!notif) {
+    notif = document.createElement("div");
+    notif.id = "addedToCartToast";
+    notif.style.cssText = `
+      position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%;
+      transform: translateX(-50%); background: #b3873a; color: white;
+      padding: 14px 20px; border-radius: 14px; font-size: 16px;
+      font-weight: 600; line-height: 1.35; box-shadow: 0 8px 25px rgba(179,135,58,.35);
+      z-index: 10050; text-align: center; width: max-content; max-width: calc(100vw - 32px);
+      opacity: 0; transition: opacity .2s ease;
+      pointer-events: none;
+    `;
+    document.body.appendChild(notif);
+  }
+  notif.textContent = message;
+  notif.style.opacity = "1";
+  clearTimeout(addedToastTimer);
+  addedToastTimer = setTimeout(() => {
+    notif.style.opacity = "0";
+  }, 1800);
 }
 function renderOrderDetails(order) {
   document.getElementById("orderDetailsId").textContent = order.orderId;
