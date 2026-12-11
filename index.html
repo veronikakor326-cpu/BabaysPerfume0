@@ -3303,10 +3303,13 @@ function buildOrderMessage() {
   else if (chosenDelivery === "Курьер" && /москва/i.test(t.delivery.address)) deliveryLine = "🚚 Доставка: Курьер по Москве — 500 ₽";
   else if (chosenDelivery === "Яндекс ПВЗ" && t.delivery.feeKnown) deliveryLine = "🚚 Доставка: Яндекс ПВЗ — 200 ₽";
   else deliveryLine = `🚚 Доставка: ${chosenDelivery}`;
-  const totalLine = `💳 Предварительная стоимость без учета доставки: ${t.goodsTotal} ₽`;
   const fullOrderSum = t.delivery.feeKnown ? t.payable : t.goodsTotal;
-  const pickupDetails = chosenDelivery === "Самовывоз" ? "" : `\n${deliveryLine}\n📍 Адрес: ${t.delivery.address}`;
-  const message = `БРОНЬ ЗАКАЗА №${orderId}\n  Babays Perfume  ${date} • ${time}\n\n🛍 Состав заказа:\n${orderList}\n\n${giftLine}━━━━━━━━━━━━━━\n💰 Сумма: ${fullOrderSum}₽\n${promoLine}${t.actionDiscount > 0 ? `🏷 Скидка по акции: −${t.actionDiscount} ₽\n` : ""}━━━━━━━━━━━━━━\n${totalLine}\n━━━━━━━━━━━━━━\n\n👤 Имя: ${bookName.value.trim()}${pickupDetails}`;
+  const isPickup = chosenDelivery === "Самовывоз";
+  const priceDetails = isPickup
+    ? ""
+    : `\n💳 Предварительная стоимость без учета доставки: ${t.goodsTotal} ₽\n━━━━━━━━━━━━━━`;
+  const pickupDetails = isPickup ? "\n📍 Самовывоз" : `\n${deliveryLine}\n📍 Адрес: ${t.delivery.address}`;
+  const message = `БРОНЬ ЗАКАЗА №${orderId}\n  Babays Perfume  ${date} • ${time}\n\n🛍 Состав заказа:\n${orderList}\n\n${giftLine}━━━━━━━━━━━━━━\n💰 Сумма: ${fullOrderSum}₽\n${promoLine}${t.actionDiscount > 0 ? `🏷 Скидка по акции: −${t.actionDiscount} ₽\n` : ""}━━━━━━━━━━━━━━${priceDetails}\n\n👤 Имя: ${bookName.value.trim()}${pickupDetails}`;
   const order = {
     orderId, date, time,
     items: t.favs.map(item => ({ name:item.name, img:item.img, ml:item.ml, price:item.price, aromas:item.aromas || [] })),
