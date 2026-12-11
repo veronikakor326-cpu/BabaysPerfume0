@@ -1329,6 +1329,8 @@ priceCategory: 605,
     },
    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Clive Christian - Jump Up and Kiss Me Hedonistic",
@@ -1417,6 +1419,8 @@ priceCategory: 605,
     },
    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
 priceCategory: 880,
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Creed - Aventus",
@@ -1535,8 +1539,6 @@ priceCategory: 605,
     },
     "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
 priceCategory: 880,
-weekDiscount: 10,           // Аромат недели
-  discountLabel: "-10%"
   },
   {
     "name": "Tom Ford - Cherry Smoke",
@@ -1580,6 +1582,8 @@ priceCategory: 605,
     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Ormonde Jayne - Montabaco Intensivo",
@@ -1760,6 +1764,8 @@ priceCategory: 605,
     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Byredo - Bal d'Afrique",
@@ -1773,6 +1779,8 @@ priceCategory: 605,
     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Xerjoff - Erba Gold",
@@ -1862,6 +1870,8 @@ priceCategory: 880,
     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Orto Parisi - Brutus",
@@ -1978,8 +1988,6 @@ priceCategory: 880,
 "new": true,
     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
-weekDiscount: 10,           // Аромат недели
-  discountLabel: "-10%"
 },
   {
     "name": "La Sultane de Saba - Ambre Vanille Patchouli",
@@ -2021,8 +2029,6 @@ priceCategory: 880,
 "new": true,
    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
 priceCategory: 880,
-weekDiscount: 10,           // Аромат недели
-  discountLabel: "-10%"
   },
   {
     "name": "Louis Vuitton - Symphony",
@@ -2117,8 +2123,6 @@ priceCategory: 605,
 "hit": true,
    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
 priceCategory: 880,
-weekDiscount: 10,           // Аромат недели
-  discountLabel: "-10%"
   },
   {
     "name": "Roja Parfums - Elysium Pour Homme",
@@ -2310,8 +2314,6 @@ priceCategory: 880,
     "new": true,
  "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
 priceCategory: 880,
-weekDiscount: 10,           // Аромат недели
-  discountLabel: "-10%"
   },
   {
   "name": "Givenchy - Irresistible",
@@ -2976,7 +2978,6 @@ function addToFav(item) {
     ml: mlText,
     price: finalPrice,
     originalPrice: originalPrice,        // для зачёркивания
-    discountLabel: item.discountLabel || null,
     aromas: item.aromas || [],
     preorder: !!item.preorder
   });
@@ -3025,7 +3026,6 @@ favs.forEach(cartItem => {
     ...cartItem,
     price: finalPrice,
     originalPrice: originalPrice,
-    discountLabel: discountLabel
   });
 });
 
@@ -3720,7 +3720,6 @@ function addToFavFromHistory(item, skipNotification = false) {
     ml: ml,
     price: finalPrice,
     originalPrice: originalPrice,
-    discountLabel: discountLabel,
     aromas: item.aromas || null
   };
 
