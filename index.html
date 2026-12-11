@@ -3262,9 +3262,16 @@ function calculateTotal() {
   if (t.promoDiscount > 0) discounts.push(`${t.promoText}: −${t.promoDiscount} ₽`);
   discountLine.style.display = discounts.length ? "block" : "none";
   discountLine.innerHTML = discounts.join("<br>");
-  document.getElementById("deliveryInfo").textContent = t.delivery.description === "Самовывоз — без оплаты доставки"
-    ? t.delivery.description
-    : "Стоимость доставки: " + t.delivery.description;
+  const deliveryInfoEl = document.getElementById("deliveryInfo");
+  const addressInputEl = document.getElementById("deliveryAddress");
+  const addressLabelEl = document.querySelector('label[for="deliveryAddress"]');
+  const isPickup = chosenDelivery === "Самовывоз";
+  if (deliveryInfoEl) {
+    deliveryInfoEl.style.display = isPickup ? "none" : "block";
+    deliveryInfoEl.textContent = "Стоимость доставки: " + t.delivery.description;
+  }
+  if (addressInputEl) addressInputEl.style.display = isPickup ? "none" : "block";
+  if (addressLabelEl) addressLabelEl.style.display = isPickup ? "none" : "block";
   finalPriceEl.textContent = `${t.goodsTotal} ₽`;
   const totalLabel = finalPriceEl.parentElement;
   if (totalLabel) totalLabel.firstChild.textContent = "Предварительная стоимость без учета доставки: ";
@@ -3297,9 +3304,9 @@ function buildOrderMessage() {
   else if (chosenDelivery === "Яндекс ПВЗ" && t.delivery.feeKnown) deliveryLine = "🚚 Доставка: Яндекс ПВЗ — 200 ₽";
   else deliveryLine = `🚚 Доставка: ${chosenDelivery}`;
   const totalLine = `💳 Предварительная стоимость без учета доставки: ${t.goodsTotal} ₽`;
-  const addressLine = chosenDelivery === "Самовывоз" ? `📍 Адрес самовывоза: ${t.delivery.address}` : `📍 Адрес: ${t.delivery.address}`;
   const fullOrderSum = t.delivery.feeKnown ? t.payable : t.goodsTotal;
-  const message = `БРОНЬ ЗАКАЗА №${orderId}\n  Babays Perfume  ${date} • ${time}\n\n🛍 Состав заказа:\n${orderList}\n\n${giftLine}━━━━━━━━━━━━━━\n💰 Сумма: ${fullOrderSum}₽\n${promoLine}${t.actionDiscount > 0 ? `🏷 Скидка по акции: −${t.actionDiscount} ₽\n` : ""}━━━━━━━━━━━━━━\n${totalLine}\n━━━━━━━━━━━━━━\n\n👤 Имя: ${bookName.value.trim()}\n${deliveryLine}\n${addressLine}`;
+  const pickupDetails = chosenDelivery === "Самовывоз" ? "" : `\n${deliveryLine}\n📍 Адрес: ${t.delivery.address}`;
+  const message = `БРОНЬ ЗАКАЗА №${orderId}\n  Babays Perfume  ${date} • ${time}\n\n🛍 Состав заказа:\n${orderList}\n\n${giftLine}━━━━━━━━━━━━━━\n💰 Сумма: ${fullOrderSum}₽\n${promoLine}${t.actionDiscount > 0 ? `🏷 Скидка по акции: −${t.actionDiscount} ₽\n` : ""}━━━━━━━━━━━━━━\n${totalLine}\n━━━━━━━━━━━━━━\n\n👤 Имя: ${bookName.value.trim()}${pickupDetails}`;
   const order = {
     orderId, date, time,
     items: t.favs.map(item => ({ name:item.name, img:item.img, ml:item.ml, price:item.price, aromas:item.aromas || [] })),
@@ -3471,7 +3478,10 @@ openBooking.onclick = () => {
   document.querySelectorAll(".deliveryBtn").forEach(btn => btn.classList.remove("selected"));
   document.getElementById("deliveryAddress").value = "";
   document.getElementById("deliveryAddress").readOnly = false;
+  document.getElementById("deliveryAddress").style.display = "block";
+  document.getElementById("deliveryInfo").style.display = "block";
   const addressLabel = document.querySelector('label[for="deliveryAddress"]');
+  if (addressLabel) addressLabel.style.display = "block";
   if (addressLabel) addressLabel.textContent = "Адрес доставки:";
   calculateTotal();
   initDeliveryButtons();
